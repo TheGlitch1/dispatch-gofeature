@@ -1,0 +1,22 @@
+name: dispatch-demo
+
+services:
+  api:
+    build: ./api
+    environment:
+      APP_ENV: prod
+      GOFF_ENDPOINT: http://flags:1031
+    volumes:
+      - ./flags:/app/demo-flags:ro
+
+  flags:
+    image: gofeatureflag/go-feature-flag:v1.57.2
+    volumes:
+      - ./flags:/goff:ro
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${DISPATCH_PORT:-8088}:8080"

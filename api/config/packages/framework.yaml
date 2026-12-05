@@ -1,0 +1,8 @@
+framework:
+  secret: dispatch-local-demo
+  serializer: { enabled: true }
+  validation: { enabled: true }
+  assets: { enabled: true }
+
+twig:
+  strict_variables: true

@@ -1,0 +1,14 @@
+api_platform:
+  title: Dispatch
+  version: '1.0'
+  mapping:
+    paths: ['%kernel.project_dir%/src/Api']
+  formats:
+    json: ['application/json']
+  error_formats:
+    jsonproblem: ['application/problem+json']
+  docs_formats:
+    jsonopenapi: ['application/vnd.openapi+json']
+    html: ['text/html']
+  defaults:
+    stateless: true

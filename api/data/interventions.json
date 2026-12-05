@@ -1,0 +1,8 @@
+[
+  {"id":"INT-1071","title":"Coupure sur un lien d’accès","site":"Rabat · Agdal","criticality":"critique","receivedAt":"2026-12-02T08:12:00Z","deadline":null},
+  {"id":"INT-1072","title":"Contrôle de marge optique","site":"Témara · Centre","criticality":"standard","receivedAt":"2026-12-02T08:24:00Z","deadline":"2026-12-02T16:00:00Z"},
+  {"id":"INT-1073","title":"Instabilité d’un équipement","site":"Casablanca · Sidi Maarouf","criticality":"haute","receivedAt":"2026-12-02T08:32:00Z","deadline":"2026-12-02T12:00:00Z"},
+  {"id":"INT-1074","title":"Perte de service sur un site","site":"Salé · Tabriquet","criticality":"critique","receivedAt":"2026-12-02T08:39:00Z","deadline":"2026-12-02T10:30:00Z"},
+  {"id":"INT-1075","title":"Mise à jour de l’inventaire terrain","site":"Kénitra · Maâmora","criticality":"standard","receivedAt":"2026-12-02T08:51:00Z","deadline":"2026-12-02T17:30:00Z"},
+  {"id":"INT-1076","title":"Inspection d’un équipement en alerte","site":"Rabat · Hay Riad","criticality":"haute","receivedAt":"2026-12-02T09:03:00Z","deadline":"2026-12-02T11:15:00Z"}
+]

@@ -1,0 +1,13 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  App\Dispatch\QueueProvider:
+    arguments:
+      $fixtureFile: '%kernel.project_dir%/data/interventions.json'
+
+  App\Dispatch\FlagDecision:
+    arguments:
+      $legacyFile: '%kernel.project_dir%/demo-flags/features.yaml'
+      $goffEndpoint: '%env(GOFF_ENDPOINT)%'

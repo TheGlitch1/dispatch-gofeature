@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Aptos", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #ecfdf8;
+  --color-brand-100: #d8f6ec;
+  --color-brand-300: #7bd7bd;
+  --color-brand-600: #087c68;
+  --color-brand-700: #066554;
+  --color-brand-900: #054a40;
+  --color-ink: #10242b;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .choice {
+    @apply rounded-md px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-white hover:text-ink;
+  }
+
+  .choice[aria-current="true"] {
+    @apply bg-white text-ink shadow-sm;
+  }
+
+  .table-heading {
+    @apply px-4 py-3 text-left text-xs font-semibold tracking-wide text-slate-600;
+  }
+
+  .data-cell {
+    @apply px-4 py-4 align-middle text-sm;
+  }
+}

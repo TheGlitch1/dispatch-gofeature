@@ -1,0 +1,6 @@
+smart_dispatch:
+  variations:
+    priority: true
+    arrival: false
+  defaultRule:
+    variation: arrival

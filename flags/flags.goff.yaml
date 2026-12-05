@@ -1,0 +1,9 @@
+smart_dispatch:
+  variations:
+    priority: true
+    arrival: false
+  targeting:
+    - query: 'targetingKey eq "dispatch-qa"'
+      variation: priority
+  defaultRule:
+    variation: arrival

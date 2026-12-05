@@ -1,0 +1,7 @@
+api/vendor/
+api/var/
+web/node_modules/
+web/dist/
+
+api/public/bundles/
+api/demo-flags
