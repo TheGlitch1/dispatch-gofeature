@@ -35,7 +35,6 @@ final readonly class QueueProvider implements ProviderInterface
         $decision = $this->flags->resolve($mode, $profile);
         $rows = json_decode(file_get_contents($this->fixtureFile), true, flags: JSON_THROW_ON_ERROR);
 
-        // This is the deliberately flawed candidate rule for the EIP scenario.
         // The missing deadline check wrongly wins over criticality.
         usort($rows, $decision['enabled'] ? self::compareCandidate(...) : self::compareArrival(...));
 
