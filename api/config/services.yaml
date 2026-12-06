@@ -9,5 +9,6 @@ services:
 
   App\Dispatch\FlagDecision:
     arguments:
+      $compiledFlag: '%feature.smart_dispatch%'
       $legacyFile: '%kernel.project_dir%/demo-flags/features.yaml'
       $goffEndpoint: '%env(GOFF_ENDPOINT)%'

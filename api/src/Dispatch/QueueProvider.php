@@ -28,7 +28,7 @@ final readonly class QueueProvider implements ProviderInterface
         $mode = $query?->getString('mode', 'legacy') ?? 'legacy';
         $profile = $query?->getString('profile', 'standard') ?? 'standard';
 
-        if (!in_array($mode, ['legacy', 'targeted'], true) || !in_array($profile, ['standard', 'qa'], true)) {
+        if (!in_array($mode, ['legacy', 'legacy-plus', 'targeted'], true) || !in_array($profile, ['standard', 'qa'], true)) {
             throw new BadRequestHttpException('Mode ou profil de démonstration invalide.');
         }
 

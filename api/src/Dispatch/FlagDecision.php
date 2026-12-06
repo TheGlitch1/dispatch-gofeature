@@ -17,6 +17,7 @@ final readonly class FlagDecision
     private const FLAG = 'smart_dispatch';
 
     public function __construct(
+        private bool $compiledFlag,
         private string $legacyFile,
         private string $goffEndpoint,
     ) {
@@ -25,7 +26,13 @@ final readonly class FlagDecision
     /** @return array{enabled: bool, reason: string} */
     public function resolve(string $mode, string $profile): array
     {
+        // Legacy: value compiled into the container at build time; changing it needs a rebuild.
         if ($mode === 'legacy') {
+            return ['enabled' => $this->compiledFlag, 'reason' => 'config'];
+        }
+
+        // Legacy ++: same global boolean, but the mounted file is re-read on every request.
+        if ($mode === 'legacy-plus') {
             try {
                 $flags = is_readable($this->legacyFile) ? Yaml::parseFile($this->legacyFile) : null;
                 $value = is_array($flags) ? ($flags[self::FLAG] ?? null) : null;

@@ -16,7 +16,7 @@ use App\Dispatch\QueueProvider;
         openapi: new Operation(
             summary: 'Consulter la file des interventions',
             parameters: [
-                new Parameter(name: 'mode', in: 'query', schema: ['type' => 'string', 'enum' => ['legacy', 'targeted'], 'default' => 'legacy']),
+                new Parameter(name: 'mode', in: 'query', schema: ['type' => 'string', 'enum' => ['legacy', 'legacy-plus', 'targeted'], 'default' => 'legacy']),
                 new Parameter(name: 'profile', in: 'query', schema: ['type' => 'string', 'enum' => ['standard', 'qa'], 'default' => 'standard']),
             ],
         ),

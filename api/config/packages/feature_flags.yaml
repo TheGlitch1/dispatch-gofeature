@@ -1,0 +1,6 @@
+# Mode "Legacy" : le flag fait partie de la configuration Symfony.
+# Il est copié dans l'image Docker et compilé dans le conteneur de services au build.
+# Changer la valeur impose de reconstruire et redéployer l'API :
+#   docker compose up -d --build api
+parameters:
+  feature.smart_dispatch: false

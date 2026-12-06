@@ -2,14 +2,15 @@
 import { computed, onMounted, ref } from 'vue'
 
 const query = new URLSearchParams(window.location.search)
-const mode = query.get('mode') === 'targeted' ? 'targeted' : 'legacy'
+const modes = [
+  { key: 'legacy', label: 'Legacy', hint: 'Compilé avec l’app' },
+  { key: 'legacy-plus', label: 'Legacy ++', hint: 'Fichier relu à chaud' },
+  { key: 'targeted', label: 'OpenFeature', hint: 'Ciblage par contexte' },
+]
+const mode = modes.some(item => item.key === query.get('mode')) ? query.get('mode') : 'legacy'
 const profile = query.get('profile') === 'qa' ? 'qa' : 'standard'
 const oppositeProfile = profile === 'qa' ? 'standard' : 'qa'
 
-const modes = [
-  { key: 'legacy', label: 'YAML global' },
-  { key: 'targeted', label: 'OpenFeature' },
-]
 const profiles = [
   { key: 'standard', label: 'Standard' },
   { key: 'qa', label: 'QA' },
@@ -26,6 +27,7 @@ const error = ref('')
 const priority = computed(() => snapshot.value?.strategy === 'priority')
 const criticalCount = computed(() => snapshot.value?.interventions.filter(row => row.criticality === 'critique').length)
 const source = computed(() => ({
+  config: 'Config compilée',
   yaml: 'Fichier YAML',
   goff: 'GO Feature Flag',
   fallback: 'Valeur de repli',
@@ -91,7 +93,10 @@ onMounted(refresh)
       <div>
         <p class="mb-1.5 text-sm font-medium text-ink">Mode de démo</p>
         <nav aria-label="Mode de démonstration" class="inline-flex gap-1 rounded-lg bg-slate-100 p-1">
-          <a v-for="item in modes" :key="item.key" class="choice" :href="link(item.key, profile)" :aria-current="item.key === mode ? 'true' : undefined">{{ item.label }}</a>
+          <a v-for="item in modes" :key="item.key" class="choice" :href="link(item.key, profile)" :aria-current="item.key === mode ? 'true' : undefined">
+            {{ item.label }}
+            <span class="block text-xs font-normal text-slate-500">{{ item.hint }}</span>
+          </a>
         </nav>
       </div>
       <div>
