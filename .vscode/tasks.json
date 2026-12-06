@@ -1,0 +1,120 @@
+// Tâches de démo Dispatch : Ctrl+Shift+P → "Tasks: Run Task".
+// Une tâche = une commande de la démo (voir README "Présentation en huit minutes" et MODOP).
+// Toutes les tâches écrivent dans le même terminal, sans l'effacer : l'historique des scénarios reste visible.
+// Ouvrir le dossier dispatch-gofeature comme racine de VS Code pour que ces tâches apparaissent.
+{
+  "version": "2.0.0",
+  "options": { "cwd": "${workspaceFolder}" },
+  "presentation": {
+    "echo": true,
+    "reveal": "always",
+    "focus": false,
+    "panel": "shared",
+    "clear": false,
+    "showReuseMessage": false
+  },
+  "tasks": [
+    // ───────────── Préparation (avant la démo) ─────────────
+    {
+      "label": "Préparation — Cmd 1/1",
+      "detail": "Construire et démarrer les conteneurs (api, flags, web) en arrière-plan",
+      "type": "shell",
+      "command": "printf '\\n━━━ Préparation · Cmd 1/1 ━━━\\n' && docker compose up -d --build && docker compose ps && printf '→ Ouvrir http://localhost:8088 en mode Legacy, puis le second profil.\\n→ Prochaine étape : Scénario 1 : Legacy — Cmd 1/2 (à 1:00)\\n'",
+      "problemMatcher": []
+    },
+
+    // ───────────── Scénario 1 : Legacy (0:00 → 2:30) ─────────────
+    {
+      "label": "Scénario 1 : Legacy — Cmd 1/2",
+      "detail": "Passer le flag compilé à true. Sans rebuild : rien ne doit changer à l'écran",
+      "type": "shell",
+      "command": "printf '\\n━━━ Scénario 1 : Legacy · Cmd 1/2 ━━━\\n' && sed -i 's/smart_dispatch: false/smart_dispatch: true/' api/config/packages/feature_flags.yaml && grep -n 'smart_dispatch' api/config/packages/feature_flags.yaml && printf '→ Actualiser les deux fenêtres : rien ne change (valeur figée dans l’image).\\n→ Prochaine étape : Scénario 1 : Legacy — Cmd 2/2\\n'",
+      "problemMatcher": []
+    },
+    {
+      "label": "Scénario 1 : Legacy — Cmd 2/2",
+      "detail": "Reconstruire et redéployer l'API pour appliquer la nouvelle valeur",
+      "type": "shell",
+      "command": "printf '\\n━━━ Scénario 1 : Legacy · Cmd 2/2 ━━━\\n' && docker compose up -d --build api && printf '→ Actualiser : les deux profils passent à Criticité et échéance (source : Config compilée).\\n→ Prochaine étape : passer les deux fenêtres en Legacy ++, puis Scénario 2 : Legacy ++ — Cmd 1/1\\n'",
+      "problemMatcher": []
+    },
+
+    // ───────────── Scénario 2 : Legacy ++ (2:30 → 3:30) ─────────────
+    {
+      "label": "Scénario 2 : Legacy ++ — Cmd 1/1",
+      "detail": "Passer le fichier relu à chaud à true. Bascule immédiate, mais pour tout le monde",
+      "type": "shell",
+      "command": "printf '\\n━━━ Scénario 2 : Legacy ++ · Cmd 1/1 ━━━\\n' && printf 'smart_dispatch: true\\n' > flags/features.yaml && cat flags/features.yaml && printf '→ Actualiser : les DEUX profils basculent immédiatement (source : Fichier YAML).\\n→ Prochaine étape : passer les deux fenêtres en OpenFeature, comparer QA et Standard, montrer INT-1071, puis Scénario 3 : OpenFeature — Cmd 1/3 (à 6:30)\\n'",
+      "problemMatcher": []
+    },
+
+    // ───────────── Scénario 3 : OpenFeature (3:30 → 8:00) ─────────────
+    {
+      "label": "Scénario 3 : OpenFeature — Cmd 1/3",
+      "detail": "Couper le flag pour tous (preset off). Effet après environ 1 seconde",
+      "type": "shell",
+      "command": "printf '\\n━━━ Scénario 3 : OpenFeature · Cmd 1/3 ━━━\\n' && cp flags/presets/off.yaml flags/flags.goff.yaml && cat flags/flags.goff.yaml && printf '→ Attendre 1 s, actualiser la QA : Ordre d’arrivée (source : GO Feature Flag).\\n→ Prochaine étape : Scénario 3 : OpenFeature — Cmd 2/3 (démonstration du repli)\\n'",
+      "problemMatcher": []
+    },
+    {
+      "label": "Scénario 3 : OpenFeature — Cmd 2/3",
+      "detail": "Arrêter le moteur GO Feature Flag pour montrer le repli (fallback)",
+      "type": "shell",
+      "command": "printf '\\n━━━ Scénario 3 : OpenFeature · Cmd 2/3 ━━━\\n' && docker compose stop flags && docker compose ps -a flags && printf '→ Actualiser en mode OpenFeature : l’application répond toujours, source : Valeur de repli.\\n→ Prochaine étape : Scénario 3 : OpenFeature — Cmd 3/3\\n'",
+      "problemMatcher": []
+    },
+    {
+      "label": "Scénario 3 : OpenFeature — Cmd 3/3",
+      "detail": "Relancer le moteur GO Feature Flag",
+      "type": "shell",
+      "command": "printf '\\n━━━ Scénario 3 : OpenFeature · Cmd 3/3 ━━━\\n' && docker compose up -d flags && docker compose ps flags && printf '→ Attendre quelques secondes, actualiser : la source redevient GO Feature Flag.\\n→ Fin de la démo. Prochaine étape : Remise à zéro — Cmd 1/4\\n'",
+      "problemMatcher": []
+    },
+
+    // ───────────── Remise à zéro (après la démo) ─────────────
+    {
+      "label": "Remise à zéro — Cmd 1/4",
+      "detail": "Remettre le flag compilé (Legacy) à false",
+      "type": "shell",
+      "command": "printf '\\n━━━ Remise à zéro · Cmd 1/4 ━━━\\n' && sed -i 's/smart_dispatch: true/smart_dispatch: false/' api/config/packages/feature_flags.yaml && grep -n 'smart_dispatch' api/config/packages/feature_flags.yaml && printf '→ Prochaine étape : Remise à zéro — Cmd 2/4\\n'",
+      "problemMatcher": []
+    },
+    {
+      "label": "Remise à zéro — Cmd 2/4",
+      "detail": "Reconstruire et redéployer l'API avec le flag compilé à false",
+      "type": "shell",
+      "command": "printf '\\n━━━ Remise à zéro · Cmd 2/4 ━━━\\n' && docker compose up -d --build api && printf '→ Prochaine étape : Remise à zéro — Cmd 3/4\\n'",
+      "problemMatcher": []
+    },
+    {
+      "label": "Remise à zéro — Cmd 3/4",
+      "detail": "Remettre le fichier relu à chaud (Legacy ++) à false",
+      "type": "shell",
+      "command": "printf '\\n━━━ Remise à zéro · Cmd 3/4 ━━━\\n' && printf 'smart_dispatch: false\\n' > flags/features.yaml && cat flags/features.yaml && printf '→ Prochaine étape : Remise à zéro — Cmd 4/4\\n'",
+      "problemMatcher": []
+    },
+    {
+      "label": "Remise à zéro — Cmd 4/4",
+      "detail": "Rétablir le ciblage QA dans GO Feature Flag (preset qa)",
+      "type": "shell",
+      "command": "printf '\\n━━━ Remise à zéro · Cmd 4/4 ━━━\\n' && cp flags/presets/qa.yaml flags/flags.goff.yaml && cat flags/flags.goff.yaml && printf '→ Démo prête à être rejouée : ouvrir deux fenêtres en mode Legacy.\\n'",
+      "problemMatcher": []
+    },
+
+    // ───────────── Outils (lecture seule) ─────────────
+    {
+      "label": "Outils — État des conteneurs",
+      "detail": "Afficher l'état des services api, flags et web",
+      "type": "shell",
+      "command": "printf '\\n━━━ Outils · État des conteneurs ━━━\\n' && docker compose ps -a",
+      "problemMatcher": []
+    },
+    {
+      "label": "Outils — Valeurs actuelles des flags",
+      "detail": "Afficher la valeur du flag dans les trois sources (Legacy, Legacy ++, OpenFeature)",
+      "type": "shell",
+      "command": "printf '\\n━━━ Outils · Valeurs actuelles des flags ━━━\\n' && printf '\\n[Legacy] api/config/packages/feature_flags.yaml (valeur du fichier ; effective après rebuild)\\n' && grep -n 'smart_dispatch' api/config/packages/feature_flags.yaml && printf '\\n[Legacy ++] flags/features.yaml\\n' && cat flags/features.yaml && printf '\\n[OpenFeature] flags/flags.goff.yaml\\n' && cat flags/flags.goff.yaml",
+      "problemMatcher": []
+    }
+  ]
+}

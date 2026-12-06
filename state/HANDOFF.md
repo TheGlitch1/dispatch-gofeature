@@ -105,6 +105,15 @@ La machine où les changements ont été faits n'a ni PHP, ni Node, ni Docker. *
 - [ ] Swagger (`/api/docs`) liste bien les 3 valeurs de `mode`.
 - [ ] `docker compose stop flags` produit toujours « Valeur de repli » en mode OpenFeature.
 
-## 6. Pour aller plus loin
+## 6. Supports de présentation
+
+- `presentation/01-plan-presentation.md` : plan des slides (20 slides, environ 40 min), pour un public qui débute en feature flags et en Symfony.
+- `presentation/02-guide-complet.md` : guide pas à pas pour comprendre les notions et **reconstruire le projet de zéro**, étape par étape (Legacy → Legacy ++ → OpenFeature).
+  - Il contient une copie du code. **Toute modification du code ou des fichiers de config doit y être reportée** : `FlagDecision.php`, `QueueProvider.php`, `QueueSnapshot.php`, `services.yaml`, `compose.yaml`, `App.vue`, `nginx.conf`.
+
+- `.vscode/tasks.json` : une tâche VS Code par commande de la démo (préparation, scénarios 1 à 3 avec le repli, remise à zéro, outils). Elle s'ouvre avec Ctrl+Shift+P → « Tasks: Run Task ».
+  - Les commandes y sont recopiées. **Si une commande du README ou du MODOP change, la reporter ici aussi.**
+
+## 7. Pour aller plus loin
 
 Les améliorations proposées mais **non réalisées** sont décrites dans [IMPROVEMENTS.md](IMPROVEMENTS.md), avec leur priorité, la manière de les faire et des critères de validation.
