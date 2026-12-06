@@ -1,0 +1,79 @@
+/* @theme orange-dark */
+@import 'default';
+
+:root {
+  --orange: #ff7900;
+  --black: #000000;
+  --dark: #141414;
+  --grey: #cccccc;
+}
+
+section {
+  background: var(--black);
+  color: #ffffff;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  padding: 70px;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--orange);
+  font-weight: 800;
+}
+
+strong,
+em {
+  color: var(--orange);
+}
+
+a {
+  color: var(--orange);
+}
+
+code {
+  background: #1f1f1f;
+  color: #ffffff;
+  border-radius: 6px;
+}
+
+blockquote {
+  border-left: 6px solid var(--orange);
+  color: var(--grey);
+}
+
+table {
+  color: #ffffff;
+}
+
+th {
+  color: var(--orange);
+  border-bottom: 2px solid var(--orange);
+}
+
+section.lead {
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+  text-align: center;
+}
+
+section.lead h1 {
+  font-size: 72px;
+  color: #ffffff;
+}
+
+section.lead h1::after {
+  content: '';
+  display: block;
+  width: 140px;
+  height: 6px;
+  margin: 28px auto 0;
+  background: var(--orange);
+}
+
+footer {
+  color: #777777;
+}
+
+section::after {
+  color: #777777;
+}

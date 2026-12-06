@@ -58,5 +58,9 @@
     "statusBar.debuggingForeground": "#FEFCFC",
     "statusBar.noFolderBackground": "#551913",
     "statusBar.noFolderForeground": "#FEFCFC"
-  }
+  },
+  "markdown.marp.themes": [
+    "./presentation/themes/orange-dark.css"
+  ],
+  // "markdown.marp.openExportedHtmlInIntegratedBrowser": true
 }

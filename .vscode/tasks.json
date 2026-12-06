@@ -1,4 +1,3 @@
-// Tâches de démo Dispatch : Ctrl+Shift+P → "Tasks: Run Task".
 // Une tâche = une commande de la démo (voir README "Présentation en huit minutes" et MODOP).
 // Toutes les tâches écrivent dans le même terminal, sans l'effacer : l'historique des scénarios reste visible.
 // Ouvrir le dossier dispatch-gofeature comme racine de VS Code pour que ces tâches apparaissent.
