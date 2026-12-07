@@ -1,4 +1,7 @@
 {
+  "markdown.marp.html": "all",
+  "markdown.marp.openExportedHtmlInIntegratedBrowser": "tab",
+  "markdown.marp.exportAutoOpen": true,
   "workbench.colorCustomizations": {
     "[Vira*]": {
       "toolbar.activeBackground": "#80CBC426",
@@ -60,7 +63,8 @@
     "statusBar.noFolderForeground": "#FEFCFC"
   },
   "markdown.marp.themes": [
-    "./presentation/themes/orange-dark.css"
+    "./dispatch-gofeature/presentation/themes/orange-dark.css",
+    "./presentation/themes/orange-dark.css",
   ],
   // "markdown.marp.openExportedHtmlInIntegratedBrowser": true
 }

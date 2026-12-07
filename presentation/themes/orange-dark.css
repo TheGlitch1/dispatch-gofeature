@@ -1,79 +1,279 @@
 /* @theme orange-dark */
+/*
+ * Thème Marp sobre : fond sombre, accent orange utilisé avec parcimonie.
+ * Aucun HTML requis dans les slides : les schémas sont des images SVG (presentation/diagrams).
+ * Classes de slide : lead (titre / fin), dense (tableaux longs).
+ */
 @import 'default';
 
 :root {
   --orange: #ff7900;
-  --black: #000000;
-  --dark: #141414;
-  --grey: #cccccc;
+  --orange-line: rgba(255, 121, 0, 0.45);
+  --bg: #0c0c0c;
+  --surface: #161616;
+  --surface-2: #1f1f1f;
+  --border: #2c2c2c;
+  --text: #f2f2f2;
+  --muted: #a3a3a3;
+  --faint: #6e6e6e;
+  --font: 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
 }
+
+/* ---------- Base ---------- */
 
 section {
-  background: var(--black);
-  color: #ffffff;
-  font-family: 'Inter', 'Segoe UI', sans-serif;
-  padding: 70px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 25px;
+  line-height: 1.45;
+  padding: 80px 84px 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
-h1,
-h2,
-h3 {
+h1 {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+  margin: 0 0 26px;
+  padding: 0;
+  border: 0;
+}
+
+h1::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin-top: 14px;
+  border-radius: 2px;
+  background: var(--orange);
+}
+
+h2 {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 14px;
+  border: 0;
+}
+
+p {
+  margin: 0 0 14px;
+}
+
+ul,
+ol {
+  margin: 0 0 14px;
+  padding-left: 1.1em;
+}
+
+li {
+  margin: 0.25em 0;
+}
+
+li::marker {
   color: var(--orange);
-  font-weight: 800;
 }
 
-strong,
+strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
 em {
-  color: var(--orange);
+  color: var(--muted);
+  font-style: normal;
 }
 
 a {
   color: var(--orange);
+  text-decoration: none;
+  border-bottom: 1px solid var(--orange-line);
 }
+
+/* Schémas : une image seule dans un paragraphe est centrée. */
+p:has(> img:only-child) {
+  text-align: center;
+  margin: 8px 0 18px;
+}
+
+img {
+  background: transparent;
+}
+
+/* ---------- Code ---------- */
 
 code {
-  background: #1f1f1f;
-  color: #ffffff;
-  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.84em;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
 }
+
+pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--orange);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+pre code {
+  font-size: 1em;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+}
+
+pre .hljs-keyword,
+pre .hljs-attr,
+pre .hljs-built_in,
+pre .hljs-selector-tag {
+  color: var(--orange);
+}
+
+pre .hljs-string,
+pre .hljs-number,
+pre .hljs-literal {
+  color: #e8c9a8;
+}
+
+pre .hljs-comment {
+  color: var(--faint);
+}
+
+/* ---------- Message clé ---------- */
 
 blockquote {
-  border-left: 6px solid var(--orange);
-  color: var(--grey);
+  margin: 10px 0 0;
+  padding: 14px 22px;
+  border: 0;
+  border-left: 4px solid var(--orange);
+  border-radius: 0 6px 6px 0;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 23px;
 }
 
+blockquote p {
+  margin: 0;
+}
+
+/* ---------- Tableaux ---------- */
+
 table {
-  color: #ffffff;
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 21px;
+  margin: 0 0 16px;
+}
+
+table tr,
+table tr:nth-child(2n) {
+  background: transparent;
+}
+
+th,
+td {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  background: transparent;
 }
 
 th {
-  color: var(--orange);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   border-bottom: 2px solid var(--orange);
 }
 
-section.lead {
-  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
-  text-align: center;
+td:first-child {
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-section.lead h1 {
-  font-size: 72px;
-  color: #ffffff;
-}
+/* ---------- En-tête, pied de page, pagination ---------- */
 
-section.lead h1::after {
-  content: '';
-  display: block;
-  width: 140px;
-  height: 6px;
-  margin: 28px auto 0;
-  background: var(--orange);
+header {
+  top: 30px;
+  left: 84px;
+  right: 84px;
+  padding: 0;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
 }
 
 footer {
-  color: #777777;
+  bottom: 26px;
+  left: 84px;
+  padding: 0;
+  font-size: 14px;
+  color: var(--faint);
 }
 
 section::after {
-  color: #777777;
+  bottom: 26px;
+  right: 84px;
+  padding: 0;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+/* ---------- Classes de slide ---------- */
+
+section.lead {
+  justify-content: center;
+  border-left: 10px solid var(--orange);
+  padding-left: 110px;
+}
+
+section.lead h1 {
+  font-size: 58px;
+  max-width: 950px;
+}
+
+section.lead p {
+  font-size: 28px;
+  color: var(--muted);
+}
+
+section.lead em {
+  display: block;
+  margin-top: 26px;
+  font-size: 18px;
+  color: var(--faint);
+}
+
+section.dense table {
+  font-size: 18px;
+}
+
+section.dense th,
+section.dense td {
+  padding: 7px 12px;
+}
+
+section.dense td code {
+  font-size: 0.8em;
 }

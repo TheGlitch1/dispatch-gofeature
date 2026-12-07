@@ -111,6 +111,10 @@ La machine où les changements ont été faits n'a ni PHP, ni Node, ni Docker. *
 - `presentation/02-guide-complet.md` : guide pas à pas pour comprendre les notions et **reconstruire le projet de zéro**, étape par étape (Legacy → Legacy ++ → OpenFeature).
   - Il contient une copie du code. **Toute modification du code ou des fichiers de config doit y être reportée** : `FlagDecision.php`, `QueueProvider.php`, `QueueSnapshot.php`, `services.yaml`, `compose.yaml`, `App.vue`, `nginx.conf`.
 
+- `presentation/03-slides.md` : les slides Marp (20 slides, avec notes de présentateur), construites à partir du plan, avec le thème `presentation/themes/orange-dark.css`.
+  - Les slides sont en **Markdown pur, sans HTML**. Les schémas sont des images SVG dans `presentation/diagrams/`, générées par `python3 presentation/diagrams/build.py` (Marp ne supporte pas Mermaid). Pour modifier un schéma, éditer `build.py` puis relancer le script.
+  - Le thème doit être déclaré dans `markdown.marp.themes`, et le dossier doit être de confiance (*trusted workspace*). Il l'est dans `dispatch-gofeature/.vscode/settings.json` (VS Code ouvert sur le projet) et dans `../.vscode/settings.json` (VS Code ouvert sur le dossier parent `workspace/`).
+  - La slide « Démo live » cite les noms des tâches VS Code. **Si un nom de tâche change, le reporter dans cette slide.**
 - `.vscode/tasks.json` : une tâche VS Code par commande de la démo (préparation, scénarios 1 à 3 avec le repli, remise à zéro, outils). Elle s'ouvre avec Ctrl+Shift+P → « Tasks: Run Task ».
   - Les commandes y sont recopiées. **Si une commande du README ou du MODOP change, la reporter ici aussi.**
 

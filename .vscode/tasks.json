@@ -114,6 +114,17 @@
       "type": "shell",
       "command": "printf '\\n━━━ Outils · Valeurs actuelles des flags ━━━\\n' && printf '\\n[Legacy] api/config/packages/feature_flags.yaml (valeur du fichier ; effective après rebuild)\\n' && grep -n 'smart_dispatch' api/config/packages/feature_flags.yaml && printf '\\n[Legacy ++] flags/features.yaml\\n' && cat flags/features.yaml && printf '\\n[OpenFeature] flags/flags.goff.yaml\\n' && cat flags/flags.goff.yaml",
       "problemMatcher": []
+    },
+
+    // ───────────── Présentation ─────────────
+    {
+      "label": "Présentation — Servir les slides",
+      "detail": "Servir presentation/ sur http://localhost:8099/pres.html (Ctrl+C pour arrêter)",
+      "type": "shell",
+      "command": "printf '\\n━━━ Présentation · Slides ━━━\\n→ Ouvrir http://localhost:8099/pres.html (Simple Browser ou navigateur)\\n→ Flèches pour naviguer\\n\\n' && python3 -m http.server 8099 --bind 127.0.0.1 --directory presentation",
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always", "clear": true },
+      "problemMatcher": []
     }
   ]
 }
