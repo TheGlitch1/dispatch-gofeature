@@ -6,8 +6,24 @@ theme: orange-dark
 paginate: true
 lang: fr
 title: Activer une fonctionnalité sans redéployer
-description: Les feature flags, du fichier de config à OpenFeature — démo Dispatch
-footer: Feature flags · Démo Dispatch
+description: Feature flags, du test ciblé au retour arrière — démo Dispatch
+footer: Feature flags · Yassine
+---
+
+<!-- _class: lead -->
+<!-- _paginate: false -->
+<!-- _footer: '' -->
+
+# Le nouveau tri est prêt. Qui doit le voir ?
+
+La QA doit l’essayer sur la file d’interventions. Les opérateurs gardent leur tri habituel.
+
+**Comment faire avec le même déploiement ?**
+
+<!--
+J’ai une seule API à livrer. La QA me demande le nouveau tri pour pouvoir l’essayer ; les opérateurs, eux, veulent retrouver leur file dans le même ordre demain matin. Comment faire avec le même déploiement ? Je vous laisse quelques secondes pour y réfléchir.
+-->
+
 ---
 
 <!-- _class: lead -->
@@ -16,12 +32,12 @@ footer: Feature flags · Démo Dispatch
 
 # Activer une fonctionnalité sans redéployer
 
-Les feature flags, du fichier de config à OpenFeature
+Feature flags, du test ciblé au retour arrière
 
 *Démo Dispatch · Symfony · API Platform · OpenFeature · GO Feature Flag*
 
 <!--
-Présenter le sujet en une phrase. Aujourd'hui on va voir comment allumer ou éteindre une fonctionnalité en production sans redéployer, avec une démo sur une petite application.
+Je vais garder les deux tris dans la même version de Dispatch. Ce que je veux pouvoir changer, c’est qui utilise lequel, et à quel moment je reviens à l’ancien. Voyons d’abord ce qui se passe quand je n’ai pas ce choix.
 -->
 
 ---
@@ -38,7 +54,7 @@ Présenter le sujet en une phrase. Aujourd'hui on va voir comment allumer ou ét
 > Et si on pouvait simplement **l'éteindre** ?
 
 <!--
-Poser la question au public avant de passer au slide suivant. Laisser quelques secondes. Insister sur le fait que le retour arrière coûte autant qu'une livraison.
+Je livre un changement, puis un utilisateur me signale que quelque chose ne va pas. Même si j’ai déjà le correctif, il faut encore le tester et le déployer. Pendant ce temps, l’utilisateur subit le problème. Et si je pouvais d’abord éteindre la nouveauté, puis chercher la cause ?
 -->
 
 ---
@@ -52,7 +68,7 @@ Un **feature flag** est un interrupteur dans le code, piloté **de l'extérieur 
 Les deux versions sont livrées. **La configuration choisit** laquelle s'exécute.
 
 <!--
-Analogie de l'aiguillage de train. Les deux voies existent, le levier choisit. Le code des deux comportements est déjà en production, c'est la configuration qui décide lequel est utilisé.
+Je pense à un aiguillage : les deux voies sont déjà posées. Pour le prochain train, je déplace le levier, je ne reconstruis pas la voie. Ici, les voies sont mes deux fonctions de tri ; le levier, c’est la valeur du flag au moment où l’API traite la demande.
 -->
 
 ---
@@ -67,7 +83,7 @@ Analogie de l'aiguillage de train. Les deux voies existent, le levier choisit. L
 ![w:1000](diagrams/03-deploy-release.svg)
 
 <!--
-C'est l'idée la plus importante de la présentation. Le flag sépare deux décisions qui étaient collées, la livraison technique et la mise à disposition métier.
+Je déploie le nouveau code quand il est prêt. Je peux attendre le créneau de la QA pour l’activer : pas besoin d’une deuxième livraison ce matin-là. Voilà deux décisions que je peux prendre séparément. Qu’est-ce que ça me permet en pratique ?
 -->
 
 ---
@@ -82,7 +98,21 @@ C'est l'idée la plus importante de la présentation. Le flag sépare deux déci
 | **Expérimentation (A/B)** | Deux versions pour deux groupes, on **compare** les résultats |
 
 <!--
-Dans la démo on verra concrètement le kill switch et le test en production réservé à la QA. La release progressive et l'A/B sont possibles avec le même outil.
+Si je veux limiter l’exposition, je commence par la QA ou par un petit pourcentage des utilisateurs. Si je veux comparer deux versions, je définis aussi ce que je vais mesurer. Et si je dois arrêter l’essai, je coupe le flag. Dans Dispatch, je vais surtout vous montrer le test réservé à la QA et cet arrêt volontaire.
+-->
+
+---
+
+# Ce que les feature flags coûtent
+
+| Risque | Comment le limiter |
+|---|---|
+| Plus de code et de scénarios à tester | Tester le comportement avec le flag activé et désactivé. |
+| Des flags oubliés deviennent une dette | Donner un responsable et une date de retrait à chaque flag temporaire. |
+| Une dépendance supplémentaire peut tomber | Choisir une valeur de repli adaptée et rendre son utilisation visible. |
+
+<!--
+Dès mon premier flag, j’ai deux chemins à vérifier au lieu d’un. Si je laisse les flags s’accumuler, leurs combinaisons se multiplient et je finis par ne plus savoir lesquels je peux retirer. Et si je dépends d’un moteur, je dois prévoir son absence. Pendant la démo, je l’arrêterai : vous verrez non seulement quel tri prend le relais, mais aussi comment je sais que je suis en mode dégradé.
 -->
 
 ---
@@ -98,7 +128,7 @@ Dans la démo on verra concrètement le kill switch et le test en production ré
 | **Ciblage** | Telle variation pour tel contexte | QA → `priority` |
 
 <!--
-Ces cinq mots suffisent pour suivre toute la suite. Le contexte et le ciblage n'apparaîtront qu'à la troisième étape.
+Dans Dispatch, je pose toujours la même question : est-ce que j’active smart_dispatch ? La variation me donne la réponse. Si je ne peux pas l’obtenir, j’utilise la valeur de repli. À la troisième étape, j’ajoute une information, le profil : c’est le contexte. La règle qui utilise ce profil pour choisir la variation, c’est le ciblage.
 -->
 
 ---
@@ -116,7 +146,7 @@ Ces cinq mots suffisent pour suivre toute la suite. Le contexte et le ciblage n'
 > Le navigateur ne lit jamais le flag : **c'est l'API qui décide**.
 
 <!--
-Le front ne fait qu'afficher. L'ordre de la file est calculé côté API, c'est donc l'API qui lit le flag.
+Je pars d’une file d’interventions fictives. Quand j’actualise la page, Vue demande la file à l’API. C’est PHP qui choisit le tri et renvoie les interventions déjà classées, avec la source de sa décision. Je n’ai donc pas deux implémentations du tri à synchroniser entre le navigateur et le serveur.
 -->
 
 ---
@@ -128,10 +158,10 @@ Le front ne fait qu'afficher. L'ordre de la file est calculé côté API, c'est 
 | `false` | **Ordre d'arrivée** — la plus ancienne demande d'abord | Comportement actuel |
 | `true` | **Criticité, puis échéance** — les urgences d'abord | Nouvelle règle |
 
-> La nouvelle règle contient **un défaut volontaire**. On le découvrira pendant la démo.
+> Le flag change **l’ordre de la file**, pas les interventions qu’elle contient.
 
 <!--
-Ne pas révéler le défaut ici. Il concerne INT-1071, une intervention critique sans échéance, qui sera mal classée par la nouvelle règle.
+Aujourd’hui, si je suis opérateur, je prends les demandes dans leur ordre d’arrivée. La QA veut essayer une autre consigne : traiter d’abord les plus critiques et, à criticité égale, commencer par l’échéance la plus proche. Je vais garder les mêmes données et ne faire varier que la décision de tri.
 -->
 
 ---
@@ -143,7 +173,7 @@ Ne pas révéler le défaut ici. Il concerne INT-1071, une intervention critique
 ![w:1000](diagrams/05-stairs.svg)
 
 <!--
-Chaque étape règle le problème de la précédente et révèle sa propre limite. Le même flag et le même code métier sont utilisés dans les trois cas.
+Je vais déplacer la décision en trois étapes : d’abord dans l’image de l’API, ensuite dans un fichier que je peux modifier à chaud, enfin dans une règle qui tient compte du profil. À chaque marche, je garde le même flag et les mêmes fonctions de tri.
 -->
 
 ---
@@ -162,7 +192,7 @@ parameters:
 > **+** simple, versionné avec le code · **−** basculer = déployer (`docker compose up -d --build api`)
 
 <!--
-C'est la manière la plus courante de démarrer avec des flags. Le fichier est copié dans l'image par le Dockerfile, pas monté en volume. Tant qu'on ne reconstruit pas, la valeur ne change pas.
+Je commence avec un booléen dans la configuration Symfony. Docker copie ce fichier dans l’image ; ce n’est pas un volume partagé. Si je mets la valeur à true sur mon poste, l’API en cours d’exécution garde donc l’ancienne. Pour appliquer ma modification, je dois reconstruire et redéployer l’API.
 -->
 
 ---
@@ -181,7 +211,7 @@ App\Dispatch\FlagDecision:
 > **Le code ne lit jamais le fichier** — c'est Symfony qui lui donne la valeur.
 
 <!--
-Le Kernel charge tous les fichiers de config/packages. La syntaxe pourcent injecte la valeur du paramètre dans le constructeur de FlagDecision. En production la config est compilée une seule fois, ici pendant le build de l'image.
+Quand j’écris le nom du paramètre entre deux signes pour cent, je demande à Symfony d’en injecter la valeur dans le constructeur de FlagDecision. Mon code métier reçoit un booléen ; il ne rouvre pas le YAML à chaque demande. Pour pouvoir basculer sans rebuild, je vais changer la façon dont je lis cette valeur.
 -->
 
 ---
@@ -194,10 +224,10 @@ Le Kernel charge tous les fichiers de config/packages. La syntaxe pourcent injec
 |---|---|
 | **S'améliore** | Bascule **immédiate**, sans build ni redéploiement |
 | **Reste** | Toujours **pour tout le monde** · pas de ciblage · pas d'historique |
-| **Risque** | Un YAML cassé = **repli silencieux** pour tous |
+| **Risque** | Un YAML invalide ramène **tout le monde** au tri habituel |
 
 <!--
-Le flag sort de l'image. Symfony ne connaît plus la valeur, seulement le chemin du fichier. C'est une amélioration réelle, mais pas suffisante dès qu'on veut cibler.
+Cette fois, je monte un fichier et PHP le relit à chaque requête. Je gagne du temps, mais je n’ai écrit qu’un seul booléen : la QA et les opérateurs basculent ensemble. Si la valeur est illisible ou invalide, l’API renvoie false et l’écran indique « Valeur de repli ». Ce qui me manque ici, c’est une règle par profil.
 -->
 
 ---
@@ -213,7 +243,7 @@ Le flag sort de l'image. Symfony ne connaît plus la valeur, seulement le chemin
 | **Provider** | L'**adaptateur** entre les deux — changer de moteur = changer de provider |
 
 <!--
-Analogie. OpenFeature est une prise électrique standard, GO Feature Flag est une centrale parmi d'autres, le provider est le câble. On peut changer de centrale sans toucher aux appareils.
+Avec OpenFeature, j’utilise en PHP une API standard pour demander la valeur du flag. Le provider adapte cet appel à GO Feature Flag. C’est ce moteur, et non le standard, qui évalue mes règles. Regardons celle que j’ai choisie pour la QA.
 -->
 
 ---
@@ -238,7 +268,7 @@ smart_dispatch:
 > La règle vit dans la **config**, jamais dans le code.
 
 <!--
-Le code envoie la targeting key, dispatch-qa ou dispatch-standard, et reçoit une valeur. Aucun if sur le profil dans le code. Pour changer la cible, on modifie le fichier de règles.
+Je pourrais aussi cibler la QA avec un YAML et un if en PHP. La différence ici, c’est que PHP transmet une clé de profil via OpenFeature : dispatch-qa ou dispatch-standard. GO Feature Flag évalue la règle : la première clé reçoit priority ; la seconde passe par la règle par défaut et reçoit arrival. Si je change de groupe pilote, je modifie cette règle à chaud, sans redéployer l’API. Dans cette démo, je choisis le profil dans l’URL ; en production, je le déduirais de l’utilisateur authentifié.
 -->
 
 ---
@@ -250,7 +280,7 @@ Le code envoie la targeting key, dispatch-qa ou dispatch-standard, et reçoit un
 > **Le moteur de flags ne doit jamais casser l'application** — et on **voit** qu'on est en mode dégradé.
 
 <!--
-La valeur de repli est un paramètre de l'appel getBooleanDetails. On le montrera en arrêtant le conteneur du moteur pendant la démo.
+Je passe false comme valeur de repli à getBooleanDetails. Si le moteur ne répond pas, l’API sert la file dans l’ordre habituel et signale le repli. Ce n’est pas la même chose qu’une réponse false du moteur : dans ce cas, le moteur fonctionne et me dit de ne pas activer le tri. Passons aux deux fenêtres pour voir la différence.
 -->
 
 ---
@@ -260,20 +290,38 @@ La valeur de repli est un paramètre de l'appel getBooleanDetails. On le montrer
 
 # Démo live
 
-| Temps | Ce qu'on montre | Tâche VS Code |
-|---|---|---|
-| Avant | Tout démarré, deux fenêtres Standard / QA | `Préparation — Cmd 1/1` |
-| 0:00 | **Legacy** — ordre d'arrivée pour les deux profils | — |
-| 1:00 | Passer à true — **rien ne change**, puis rebuild | `Scénario 1 : Legacy — Cmd 1/2` puis `2/2` |
-| 2:30 | **Legacy ++** — bascule immédiate, mais pour tous | `Scénario 2 : Legacy ++ — Cmd 1/1` |
-| 3:30 | **OpenFeature** — seule la QA voit la nouvelle règle | — |
-| 5:30 | Le défaut **INT-1071** — « Voir la réponse API » | — |
-| 6:30 | Couper le flag, puis montrer le repli | `Scénario 3 : OpenFeature — Cmd 1/3` à `3/3` |
+| Temps | Ce qu'on montre |
+|---|---|
+| Avant | Démarrer Dispatch et ouvrir les fenêtres Standard et QA |
+| 0:00 | **Legacy** — comparer les deux files |
+| 1:00 | Modifier la config, puis reconstruire l’API |
+| 2:30 | **Legacy ++** — changer le fichier à chaud |
+| 3:30 | **OpenFeature** — comparer les profils sur le même déploiement |
+| 5:30 | Examiner une intervention et sa réponse API |
+| 6:30–8:00 | Couper le flag, arrêter le moteur, puis le relancer |
 
 [Ouvrir Dispatch](http://localhost:8088/?mode=legacy&profile=standard) · [Swagger](http://localhost:8088/api/docs) · Tâches — Ctrl+Shift+P → *Tasks: Run Task*
 
 <!--
-Suivre le scénario minuté du README. Après la démo, lancer les tâches Remise à zéro de 1 à 4 pour pouvoir rejouer. Le message clé du moment INT-1071 — la QA a trouvé le défaut avant tout le monde, et on coupe en une seconde.
+Avant le chrono — Je pars des valeurs initiales : les deux booléens Legacy sont à false et la règle du moteur cible la QA. Je lance « Dispatch: Préparation — Cmd 1/1 ». Une fois les services démarrés, j’ouvre Dispatch en Legacy, puis « Ouvrir le profil QA ». Je garde Standard à gauche et QA à droite.
+
+0:00 — Je clique sur « Actualiser la file » dans les deux fenêtres. Je lis « Ordre d’arrivée » et « Config compilée » de chaque côté. Les profils sont différents, mais pour l’instant ils reçoivent exactement la même file.
+
+1:00 — Je lance « Dispatch: Scénario 1 Legacy — Cmd 1/2 ». Le terminal affiche true. J’actualise : Standard et QA affichent encore « Ordre d’arrivée ». J’ai changé le fichier sur mon poste, pas l’image qui répond. Je lance « Dispatch: Scénario 1 Legacy — Cmd 2/2 ». Après le redémarrage, j’actualise : cette fois, les deux fenêtres indiquent « Criticité et échéance », toujours de source « Config compilée ». J’ai activé le tri, mais pour tout le monde.
+
+2:30 — Je sélectionne « Legacy ++ » des deux côtés. Je retrouve « Ordre d’arrivée », de source « Fichier YAML ». Je lance « Dispatch: Scénario 2 Legacy ++ — Cmd 1/1 », puis j’actualise. Standard et QA affichent aussitôt « Criticité et échéance », de la même source. Pas de rebuild cette fois, mais je ne peux toujours pas isoler mon essai avec ce booléen.
+
+3:30 — Je sélectionne « OpenFeature » dans chaque fenêtre, sans lancer de tâche. Standard retrouve « Ordre d’arrivée » ; la QA garde « Criticité et échéance ». La source est « GO Feature Flag » des deux côtés. Voilà la réponse à ma question de départ : c’est la même API, avec la même règle de ciblage, mais je lui ai transmis deux profils différents.
+
+5:30 — Je compare maintenant INT-1071. Elle est première chez Standard et dernière chez la QA. Pourtant, elle est critique ! Côté QA, je clique sur « Voir la réponse API ». Son échéance est nulle : le nouveau tri place les interventions sans échéance après toutes les autres, avant même de comparer leur criticité. Le défaut est donc dans le tri de l’API, pas dans l’affichage. Je reviens à la file QA pour couper l’essai.
+
+6:30 — Je lance « Dispatch: Scénario 3 OpenFeature — Cmd 1/3 ». J’attends une seconde et j’actualise les deux files. La QA revient à « Ordre d’arrivée », Standard y reste. Je lis encore « GO Feature Flag » des deux côtés : le moteur répond, et sa réponse est volontairement non. C’est le kill switch.
+
+7:00 — Je lance « Dispatch: Scénario 3 OpenFeature — Cmd 2/3 » pour arrêter le moteur. J’actualise Standard et QA : même ordre d’arrivée, mais cette fois je lis « Valeur de repli » dans les deux fenêtres. Personne n’a répondu non : c’est l’API qui a choisi le comportement sûr faute de réponse.
+
+7:30–8:00 — Je lance « Dispatch: Scénario 3 OpenFeature — Cmd 3/3 ». Après quelques secondes, j’actualise : Standard et QA restent en ordre d’arrivée, mais la source redevient « GO Feature Flag ». J’ai rétabli le moteur, pas réactivé l’expérience. Revenons au bilan.
+
+Après la démo, hors chrono — Pour rejouer, je lance dans l’ordre « Dispatch: Remise à zéro — Cmd 1/4 », « Dispatch: Remise à zéro — Cmd 2/4 », « Dispatch: Remise à zéro — Cmd 3/4 » et « Dispatch: Remise à zéro — Cmd 4/4 ». Je retrouve l’ordre d’arrivée pour Standard et QA dans les deux modes Legacy ; en OpenFeature, seule la QA retrouve le tri expérimental.
 -->
 
 ---
@@ -286,12 +334,12 @@ Suivre le scénario minuté du README. Après la démo, lancer les tâches Remis
 |---|---|---|---|
 | Changer la valeur | Rebuild + redéploiement | Modifier un fichier | Modifier une règle |
 | Délai | Minutes ou heures | Immédiat | ~1 seconde |
-| Ciblage | Non | Non | **Oui** |
-| Repli visible | — | Non, silencieux | **Oui** (`fallback`) |
+| Ciblage dans Dispatch | Non | Non | **Oui** |
+| Repli visible | — | Oui (`fallback`) | **Oui** (`fallback`) |
 | Standard multi-langage | Non | Non | **Oui** |
 
 <!--
-Legacy répond à coupé ou activé pour tout le monde au prochain déploiement. Legacy plus plus répond à pour tout le monde maintenant. OpenFeature répond à pour qui, quand, et que se passe-t-il s'il tombe.
+Avec Legacy, je choisis pour tout le monde au prochain déploiement. Avec Legacy ++, je choisis pour tout le monde dès la prochaine requête. Avec GO Feature Flag, je peux choisir pour qui, sans modifier PHP. Et grâce à la source affichée, je peux distinguer une décision volontaire d’un repli même quand les files sont identiques.
 -->
 
 ---
@@ -299,13 +347,13 @@ Legacy répond à coupé ou activé pour tout le monde au prochain déploiement.
 # Les bonnes pratiques à retenir
 
 - **Nommer clairement** — `sort_queue_by_criticality` plutôt que `smart` ou `disable_x`
-- **Valeur par défaut sûre** — `false` = ancien comportement
+- **Vérifier le repli** — arrêter le moteur et lire la source affichée
 - **Un seul point d'entrée** dans le code pour lire les flags
 - **Supprimer le flag** une fois la fonctionnalité stable — sinon dette technique
 - **Jamais de ciblage en dur** — pas de `if ($profile === 'qa')`
 
 <!--
-Un flag est temporaire. Chaque flag oublié est un if de plus à maintenir. Le ciblage appartient à la configuration du moteur, pas au code.
+Je choisis un nom qui me dit ce qui se passe quand la valeur est vraie. Je centralise la lecture du flag pour ne pas recopier le ciblage ou le traitement des erreurs dans chaque écran. Et pour un flag de livraison, je ne considère pas le travail terminé tant que je n’ai pas retiré l’ancien chemin et la règle devenue inutile.
 -->
 
 ---
@@ -317,7 +365,7 @@ Un flag est temporaire. Chaque flag oublié est un if de plus à maintenir. Le c
 - **Documentation** — [openfeature.dev](https://openfeature.dev) · [gofeatureflag.org](https://gofeatureflag.org)
 
 <!--
-Le guide permet de reconstruire Dispatch de zéro, étape par étape. Le backlog liste les améliorations, par exemple journaliser le repli ou faire un déploiement progressif par pourcentage.
+Si vous voulez refaire la manip, je vous conseille le guide pas à pas. Pour prolonger l’exercice, je commencerais par le repli : aujourd’hui, je le vois dans la fenêtre que j’ai ouverte. Comment en être averti si personne ne regarde cet écran ? C’est une bonne question à emporter dans un vrai projet.
 -->
 
 ---
@@ -330,9 +378,5 @@ Le guide permet de reconstruire Dispatch de zéro, étape par étape. Le backlog
 Merci.
 
 <!--
-Questions à anticiper.
-Et si le fichier GOFF contient une erreur — le proxy garde la dernière configuration valide, et l'application a son repli.
-Est-ce que ça ralentit chaque requête — un appel HTTP court sur le réseau interne, borné par un timeout de 1,5 seconde.
-Peut-on tout mettre en flag — non, chaque flag est une branche de code à maintenir puis à supprimer.
-Quelle différence avec une permission — une permission dit qui a le droit, un flag dit quelle version du code s'exécute.
+Je termine sur une distinction : un flag me permet de choisir quelle version du tri s’exécute ; il ne dit pas qui a le droit de consulter la file. Et quand je coupe le flag, je change la prochaine réponse, je n’annule pas une action passée. Merci ! Quelles questions vous reste-t-il sur le ciblage ou le retour arrière ?
 -->

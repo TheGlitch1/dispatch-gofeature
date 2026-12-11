@@ -1,0 +1,1065 @@
+<!DOCTYPE html><html lang="fr"><head><title>Feature flags</title><meta property="og:title" content="Feature flags"><meta name="description" content="Décider quand et pour qui activer une fonctionnalité"><meta property="og:description" content="Décider quand et pour qui activer une fonctionnalité"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,height=device-height,initial-scale=1.0"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="X-UA-Compatible" content="ie=edge"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>@media screen{body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button,body[data-bespoke-view=overview] button.bespoke-marp-overview-close,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page-area .bespoke-marp-presenter-info-page,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button{appearance:none;background-color:initial;border:0;color:inherit;cursor:pointer;font-size:inherit;opacity:.8;outline:none;padding:0;transition:opacity .2s linear;-webkit-tap-highlight-color:transparent}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button:disabled,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button:disabled,body[data-bespoke-view=overview] button.bespoke-marp-overview-close:disabled,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page-area .bespoke-marp-presenter-info-page:disabled,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button:disabled,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button:disabled{cursor:not-allowed;opacity:.15!important}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button:hover,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button:hover,body[data-bespoke-view=overview] button.bespoke-marp-overview-close:hover,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page-area .bespoke-marp-presenter-info-page:hover,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button:hover,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button:hover{opacity:1}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button:hover:active,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button:hover:active,body[data-bespoke-view=overview] button.bespoke-marp-overview-close:hover:active,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page-area .bespoke-marp-presenter-info-page:hover:active,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button:hover:active,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button:hover:active{opacity:.6}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button:hover:not(:disabled),body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button:hover:not(:disabled),body[data-bespoke-view=overview] button.bespoke-marp-overview-close:hover:not(:disabled),body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page-area .bespoke-marp-presenter-info-page:hover:not(:disabled),body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button:hover:not(:disabled),body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button:hover:not(:disabled){transition:none}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=prev],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=prev],body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button.bespoke-marp-presenter-info-page-prev{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJNNjggOTAgMjggNTBsNDAtNDAiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=next],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=next],body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button.bespoke-marp-presenter-info-page-next{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJtMzIgOTAgNDAtNDAtNDAtNDAiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=fullscreen]{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48c3R5bGU+LmF7ZmlsbDpub25lO3N0cm9rZTojZmZmO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NXB4fTwvc3R5bGU+PC9kZWZzPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCIgeD0iMTAiIHk9IjIwIiBjbGFzcz0iYSIgcng9IjUuNjciLz48cGF0aCBkPSJNNDAgNzBIMjBWNTBtMjAgMEwyMCA3MG00MC00MGgyMHYyMG0tMjAgMCAyMC0yMCIgY2xhc3M9ImEiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button.exit[data-bespoke-marp-osc=fullscreen]{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48c3R5bGU+LmF7ZmlsbDpub25lO3N0cm9rZTojZmZmO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NXB4fTwvc3R5bGU+PC9kZWZzPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCIgeD0iMTAiIHk9IjIwIiBjbGFzcz0iYSIgcng9IjUuNjciLz48cGF0aCBkPSJNMjAgNTBoMjB2MjBtLTIwIDAgMjAtMjBtNDAgMEg2MFYzMG0yMCAwTDYwIDUwIiBjbGFzcz0iYSIvPjwvc3ZnPg==")}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=presenter]{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJNODcuOCA0Ny41Qzg5IDUwIDg3LjcgNTIgODUgNTJIMzVhOC43IDguNyAwIDAgMS03LjItNC41bC0xNS42LTMxQzExIDE0IDEyLjIgMTIgMTUgMTJoNTBhOC44IDguOCAwIDAgMSA3LjIgNC41ek02MCA1MnYzNm0tMTAgMGgyME00NSA0MmgyMCIvPjwvc3ZnPg==") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}body[data-bespoke-view=overview] button.bespoke-marp-overview-close,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button.bespoke-marp-presenter-note-bigger{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJNMTIgNTBoODBNNTIgOTBWMTAiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button.bespoke-marp-presenter-note-smaller{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJNMTIgNTBoODAiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=overview]{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48c3R5bGU+LmF7ZmlsbDpub25lO3N0cm9rZTojZmZmO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NXB4O3J4OjVweDtyeTo1cHg7d2lkdGg6MjVweDtoZWlnaHQ6MjVweH08L3N0eWxlPjwvZGVmcz48cmVjdCB4PSIyMCIgeT0iMjAiIGNsYXNzPSJhIi8+PHJlY3QgeD0iNTUiIHk9IjIwIiBjbGFzcz0iYSIvPjxyZWN0IHg9IjIwIiB5PSI1NSIgY2xhc3M9ImEiLz48cmVjdCB4PSI1NSIgeT0iNTUiIGNsYXNzPSJhIi8+PC9zdmc+") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}}@keyframes __bespoke_marp_transition_reduced_outgoing__{0%{opacity:1}to{opacity:0}}@keyframes __bespoke_marp_transition_reduced_incoming__{0%{mix-blend-mode:plus-lighter;opacity:0}to{mix-blend-mode:plus-lighter;opacity:1}}.bespoke-marp-note,.bespoke-marp-osc,.bespoke-progress-parent{display:none;transition:none}@media screen{::view-transition-group(*){animation-duration:var(--marp-bespoke-transition-animation-duration,.5s);animation-timing-function:ease}::view-transition-new(*),::view-transition-old(*){animation-delay:0s;animation-direction:var(--marp-bespoke-transition-animation-direction,normal);animation-duration:var(--marp-bespoke-transition-animation-duration,.5s);animation-fill-mode:both;animation-name:var(--marp-bespoke-transition-animation-name,var(--marp-bespoke-transition-animation-name-fallback,__bespoke_marp_transition_no_animation__));mix-blend-mode:normal}::view-transition-old(*){--marp-bespoke-transition-animation-name-fallback:__bespoke_marp_transition_reduced_outgoing__;animation-timing-function:ease}::view-transition-new(*){--marp-bespoke-transition-animation-name-fallback:__bespoke_marp_transition_reduced_incoming__;animation-timing-function:ease}::view-transition-new(root),::view-transition-old(root){animation-timing-function:linear}::view-transition-new(__bespoke_marp_transition_osc__),::view-transition-old(__bespoke_marp_transition_osc__){animation-duration:0s!important;animation-name:__bespoke_marp_transition_osc__!important}::view-transition-new(__bespoke_marp_transition_osc__){opacity:0!important}.bespoke-marp-transition-warming-up::view-transition-group(*),.bespoke-marp-transition-warming-up::view-transition-new(*),.bespoke-marp-transition-warming-up::view-transition-old(*){animation-play-state:paused!important}body,html{height:100%;margin:0}body{background:#000;overflow:hidden}svg.bespoke-marp-slide{content-visibility:hidden;interactivity:inert;opacity:0;pointer-events:none;z-index:-1}svg.bespoke-marp-slide:not(.bespoke-marp-active) *{view-transition-name:none!important}svg.bespoke-marp-slide.bespoke-marp-active{content-visibility:visible;interactivity:auto;opacity:1;pointer-events:auto;z-index:0}svg.bespoke-marp-slide.bespoke-marp-active.bespoke-marp-active-ready *{animation-name:__bespoke_marp__!important}@supports not (content-visibility:hidden){svg.bespoke-marp-slide[data-bespoke-marp-load=hideable]{display:none}svg.bespoke-marp-slide[data-bespoke-marp-load=hideable].bespoke-marp-active{display:block}}}@media screen and (prefers-reduced-motion:reduce){svg.bespoke-marp-slide *{view-transition-name:none!important}}@media screen{[data-bespoke-marp-fragment=inactive]{visibility:hidden}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent{inset:0;position:absolute}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc{background:#000000a6;border-radius:7px;bottom:50px;color:#fff;contain:paint;display:block;font-family:Helvetica,Arial,sans-serif;font-size:16px;left:50%;line-height:0;opacity:1;padding:12px;position:absolute;touch-action:manipulation;transform:translateX(-50%);transition:opacity .2s linear;-webkit-user-select:none;user-select:none;view-transition-name:__bespoke_marp_transition_osc__;white-space:nowrap;will-change:transform;z-index:1}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>:where(*){margin-left:6px}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>:where(*):where(:first-child){margin-left:0}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>span{opacity:.8}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>span[data-bespoke-marp-osc=page]{display:inline-block;min-width:140px;text-align:center}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=fullscreen],:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=next],:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=overview],:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=presenter],:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=prev]{height:32px;line-height:32px;width:32px}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent.bespoke-marp-inactive{cursor:none}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) .bespoke-marp-parent.bespoke-marp-inactive>.bespoke-marp-osc{opacity:0;pointer-events:none}:is(body[data-bespoke-view=""],body[data-bespoke-view=next]) svg.bespoke-marp-slide{height:100%;left:0;position:absolute;top:0;width:100%}body[data-bespoke-view=""] .bespoke-progress-parent{background:#222;display:flex;height:5px;width:100%}body[data-bespoke-view=""] .bespoke-progress-parent+:where(.bespoke-marp-parent){top:5px}body[data-bespoke-view=""] .bespoke-progress-parent .bespoke-progress-bar{background:#0288d1;flex:0 0 0;transition:flex-basis .2s cubic-bezier(0,1,1,1)}body[data-bespoke-view=next]{background:#0000}body[data-bespoke-view=presenter]{background:#161616}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container{display:grid;font-family:Helvetica,Arial,sans-serif;grid-template:"current dragbar next" minmax(140px,1fr) "current dragbar note" 2fr "info    dragbar note" 3em;grid-template-columns:minmax(3px,var(--bespoke-marp-presenter-split-ratio,66%)) 0 minmax(3px,1fr);height:100%;left:0;position:absolute;top:0;width:100%}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container :where(.bespoke-marp-parent){grid-area:current;overflow:hidden;position:relative}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container :where(.bespoke-marp-parent) :where(svg.bespoke-marp-slide){height:calc(100% - 40px);left:20px;pointer-events:none;position:absolute;top:20px;-webkit-user-select:none;user-select:none;width:calc(100% - 40px)}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container :where(.bespoke-marp-parent) :where(svg.bespoke-marp-slide).bespoke-marp-active{filter:drop-shadow(0 3px 10px rgba(0,0,0,.5))}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-dragbar-container{background:#0288d1;cursor:col-resize;grid-area:dragbar;margin-left:-3px;opacity:0;position:relative;transition:opacity .4s linear .1s;width:6px;z-index:10}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-dragbar-container:hover{opacity:1}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-dragbar-container.active{opacity:1;transition-delay:0s}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-next-container{background:#222;cursor:pointer;display:none;grid-area:next;overflow:hidden;position:relative}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-next-container.active{display:block}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-next-container iframe.bespoke-marp-presenter-next{background:#0000;border:0;display:block;filter:drop-shadow(0 3px 10px rgba(0,0,0,.5));height:calc(100% - 40px);left:20px;pointer-events:none;position:absolute;interactivity:inert;top:20px;-webkit-user-select:none;user-select:none;width:calc(100% - 40px)}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container{background:#222;color:#eee;grid-area:note;position:relative;z-index:1}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button{height:1.5em;line-height:1.5em;width:1.5em}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-wrapper{display:block;inset:0;position:absolute}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-buttons{background:#000000a6;border-radius:4px;bottom:0;display:flex;gap:4px;margin:12px;opacity:0;padding:6px;pointer-events:none;position:absolute;right:0;transition:opacity .2s linear}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-buttons:focus-within,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-wrapper:focus-within+.bespoke-marp-presenter-note-buttons,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container:hover .bespoke-marp-presenter-note-buttons{opacity:1;pointer-events:auto}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note{box-sizing:border-box;font-size:calc(1.1em*var(--bespoke-marp-note-font-scale, 1));height:calc(100% - 40px);margin:20px;overflow:auto;padding-right:3px;white-space:pre-wrap;width:calc(100% - 40px);word-wrap:break-word;scrollbar-color:#eeeeee80 #0000;scrollbar-width:thin}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note::-webkit-scrollbar{width:6px}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note::-webkit-scrollbar-track{background:#0000}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note::-webkit-scrollbar-thumb{background:#eeeeee80;border-radius:6px}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note:empty{pointer-events:none}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note.active{display:block}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note p:first-child{margin-top:0}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note p:last-child{margin-bottom:0}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container{align-items:center;box-sizing:border-box;color:#eee;display:flex;flex-wrap:nowrap;grid-area:info;justify-content:center;overflow:hidden;padding:0 10px}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container :is(.bespoke-marp-presenter-info-page-area,.bespoke-marp-presenter-info-time,.bespoke-marp-presenter-info-timer){box-sizing:border-box;display:block;padding:0 10px;white-space:nowrap;width:100%}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button{height:1.5em;line-height:1.5em;width:1.5em}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page-area{order:2;text-align:center}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page-area .bespoke-marp-presenter-info-page{display:inline-block;min-width:120px;text-align:center}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-time{color:#999;order:1;text-align:left}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-timer{color:#999;order:3;text-align:right}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-timer:hover{cursor:pointer}body[data-bespoke-view=overview]{background:#161616;overflow:auto}body[data-bespoke-view=overview] [data-bespoke-marp-fragment=inactive]{visibility:visible}body[data-bespoke-view=overview] .bespoke-marp-overview-header{backdrop-filter:blur(4px);background:#222222d9;box-shadow:0 3px 10px #00000080;box-sizing:border-box;display:flex;height:48px;inset:0 0 auto;justify-content:flex-end;padding:10px;position:fixed;z-index:1}body[data-bespoke-view=overview] button.bespoke-marp-overview-close{height:28px;line-height:28px;transform:rotate(45deg);width:28px}body[data-bespoke-view=overview] .bespoke-marp-parent{display:grid;gap:40px;grid-template-columns:repeat(auto-fit,minmax(0,240px));justify-content:space-around;padding:30px}body[data-bespoke-view=overview] .bespoke-marp-parent svg.bespoke-marp-slide{--bov-selected:#0000;--bov-focus:#161616;--bov-focus-outline:#0000;background-image:conic-gradient(#161616 0 0),conic-gradient(var(--bov-focus) 0 0),conic-gradient(var(--bov-focus-outline) 0 0),conic-gradient(var(--bov-selected) 0 0);background-position:5px 5px,3px 3px,2px 2px,0 0;background-repeat:no-repeat;background-size:calc(100% - 10px) calc(100% - 10px),calc(100% - 6px) calc(100% - 6px),calc(100% - 4px) calc(100% - 4px),100% 100%;content-visibility:visible;cursor:pointer;filter:drop-shadow(0 3px 10px rgba(0,0,0,.5));margin:-6px;padding:6px;interactivity:auto;opacity:1;outline:0;pointer-events:auto;scroll-margin-block:30px;width:100%;z-index:0}body[data-bespoke-view=overview] .bespoke-marp-parent svg.bespoke-marp-slide *,body[data-bespoke-view=overview] .bespoke-marp-parent svg.bespoke-marp-slide.bespoke-marp-active *{pointer-events:none;interactivity:inert}body[data-bespoke-view=overview] .bespoke-marp-parent :is(svg.bespoke-marp-slide:active,svg.bespoke-marp-slide:focus-visible,svg.bespoke-marp-slide:hover){--bov-focus-outline:#161616}body[data-bespoke-view=overview] .bespoke-marp-parent svg.bespoke-marp-slide:focus-visible,body[data-bespoke-view=overview] .bespoke-marp-parent svg.bespoke-marp-slide:hover{--bov-focus:#999}body[data-bespoke-view=overview] .bespoke-marp-parent svg.bespoke-marp-slide:active{--bov-focus:#eee}body[data-bespoke-view=overview] .bespoke-marp-parent svg.bespoke-marp-slide.bespoke-marp-active{--bov-selected:#0288d1}body[data-bespoke-view=overview]:has(.bespoke-marp-overview-header) .bespoke-marp-parent{padding-top:78px}body[data-bespoke-view=overview]:has(.bespoke-marp-overview-header) .bespoke-marp-parent svg.bespoke-marp-slide{scroll-margin-top:78px}.bespoke-marp-overview{background:#000000a6;inset:0;opacity:0;pointer-events:none;position:fixed;transition:opacity .1s ease;z-index:10}.bespoke-marp-overview iframe{background:#222;border:0;display:block;height:100%;left:0;position:absolute;top:0;width:100%}.bespoke-marp-overview[data-open="1"]{opacity:1;pointer-events:auto}}@media print{.bespoke-marp-overview,.bespoke-marp-presenter-info-container,.bespoke-marp-presenter-next-container,.bespoke-marp-presenter-note-container{display:none}}</style><style>div#\:\$p > svg > foreignObject > section{width:1280px;height:720px;box-sizing:border-box;overflow:hidden;position:relative;scroll-snap-align:center center;-webkit-text-size-adjust:100%;text-size-adjust:100%}div#\:\$p > svg > foreignObject > section::after{bottom:0;content:attr(data-marpit-pagination);padding:inherit;pointer-events:none;position:absolute;right:0}div#\:\$p > svg > foreignObject > section:not([data-marpit-pagination])::after{display:none}div#\:\$p > svg > foreignObject > section :where(:is(h1, marp-h1)){font-size:2em;margin-block:0.67em}div#\:\$p > svg > foreignObject > section section:where(:is(h1, marp-h1)){--marpit-root-font-size: 2em}div#\:\$p > svg > foreignObject > section video::-webkit-media-controls{will-change:transform}@page {size:1280px 720px;margin:0}@media print{html, body{background-color:#fff;margin:0;page-break-inside:avoid;break-inside:avoid-page}div#\:\$p > svg > foreignObject > section{page-break-before:always;break-before:page}div#\:\$p > svg > foreignObject > section, div#\:\$p > svg > foreignObject > section *{-webkit-print-color-adjust:exact!important;animation-delay:0s!important;animation-duration:0s!important;color-adjust:exact!important;print-color-adjust:exact!important;transition:none!important}div#\:\$p > svg[data-marpit-svg]{display:block;height:100vh;width:100vw}}div#\:\$p > svg > foreignObject > section{--fgColor-danger:light-dark(#d1242f, #f85149);--bgColor-attention-muted:light-dark(#fff8c5, #bb800926);--bgColor-muted:light-dark(#f6f8fa, #151b23);--bgColor-neutral-muted:light-dark(#818b981f, #656c7633);--borderColor-accent-emphasis:light-dark(#0969da, #1f6feb);--borderColor-attention-emphasis:light-dark(#9a6700, #9e6a03);--borderColor-danger-emphasis:light-dark(#cf222e, #da3633);--borderColor-default:light-dark(#d1d9e0, #3d444d);--borderColor-done-emphasis:light-dark(#8250df, #8957e5);--borderColor-success-emphasis:light-dark(#1a7f37, #238636);--color-prettylights-syntax-brackethighlighter-angle:light-dark(#59636e, #9198a1);--color-prettylights-syntax-brackethighlighter-unmatched:light-dark(#82071e, #f85149);--color-prettylights-syntax-carriage-return-bg:light-dark(#cf222e, #b62324);--color-prettylights-syntax-carriage-return-text:light-dark(#f6f8fa, #f0f6fc);--color-prettylights-syntax-comment:light-dark(#59636e, #9198a1);--color-prettylights-syntax-constant:light-dark(#0550ae, #79c0ff);--color-prettylights-syntax-constant-other-reference-link:light-dark(#0a3069, #a5d6ff);--color-prettylights-syntax-entity:light-dark(#6639ba, #d2a8ff);--color-prettylights-syntax-entity-tag:light-dark(#0550ae, #7ee787);--color-prettylights-syntax-invalid-illegal-text:light-dark(var(--fgColor-danger), var(--fgColor-danger));--color-prettylights-syntax-keyword:light-dark(#cf222e, #ff7b72);--color-prettylights-syntax-markup-changed-bg:light-dark(#ffd8b5, #5a1e02);--color-prettylights-syntax-markup-changed-text:light-dark(#953800, #ffdfb6);--color-prettylights-syntax-markup-deleted-bg:light-dark(#ffebe9, #67060c);--color-prettylights-syntax-markup-deleted-text:light-dark(#82071e, #ffdcd7);--color-prettylights-syntax-markup-heading:light-dark(#0550ae, #1f6feb);--color-prettylights-syntax-markup-ignored-bg:light-dark(#0550ae, #1158c7);--color-prettylights-syntax-markup-ignored-text:light-dark(#d1d9e0, #f0f6fc);--color-prettylights-syntax-markup-inserted-bg:light-dark(#dafbe1, #033a16);--color-prettylights-syntax-markup-inserted-text:light-dark(#116329, #aff5b4);--color-prettylights-syntax-markup-list:light-dark(#3b2300, #f2cc60);--color-prettylights-syntax-meta-diff-range:light-dark(#8250df, #d2a8ff);--color-prettylights-syntax-string:light-dark(#0a3069, #a5d6ff);--color-prettylights-syntax-string-regexp:light-dark(#116329, #7ee787);--color-prettylights-syntax-sublimelinter-gutter-mark:light-dark(#818b98, #3d444d);--color-prettylights-syntax-variable:light-dark(#953800, #ffa657);--fgColor-accent:light-dark(#0969da, #4493f8);--fgColor-attention:light-dark(#9a6700, #d29922);--fgColor-done:light-dark(#8250df, #ab7df8);--fgColor-muted:light-dark(#59636e, #9198a1);--fgColor-success:light-dark(#1a7f37, #3fb950);--bgColor-default:light-dark(#fff, #0d1117);--borderColor-muted:light-dark(#d1d9e0b3, #3d444db3);--color-prettylights-syntax-invalid-illegal-bg:light-dark(var(--bgColor-danger-muted), var(--bgColor-danger-muted));--color-prettylights-syntax-markup-bold:light-dark(#1f2328, #f0f6fc);--color-prettylights-syntax-markup-italic:light-dark(#1f2328, #f0f6fc);--color-prettylights-syntax-storage-modifier-import:light-dark(#1f2328, #f0f6fc);--fgColor-default:light-dark(#1f2328, #f0f6fc);--focus-outlineColor:light-dark(var(--borderColor-accent-emphasis), var(--borderColor-accent-emphasis));--borderColor-neutral-muted:light-dark(var(--borderColor-muted), var(--borderColor-muted));--base-size-16:calc(var(--marpit-root-font-size, 1rem) * 1);--base-size-24:calc(var(--marpit-root-font-size, 1rem) * 1.5);--base-size-4:calc(var(--marpit-root-font-size, 1rem) * 0.25);--base-size-40:calc(var(--marpit-root-font-size, 1rem) * 2.5);--base-size-8:calc(var(--marpit-root-font-size, 1rem) * 0.5);--base-text-weight-medium:500;--base-text-weight-normal:400;--base-text-weight-semibold:600;--fontStack-monospace:ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;--fontStack-sansSerif:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";}/*!
+ * Marp default theme.
+ *
+ * @theme default
+ * @author Yuki Hattori
+ *
+ * @auto-scaling true
+ * @size 16:9 1280px 720px
+ * @size 4:3 960px 720px
+ */div#\:\$p > svg > foreignObject > section [data-theme=light],div#\:\$p > svg > foreignObject > section{color-scheme:light}div#\:\$p > svg > foreignObject > section [data-theme=dark],div#\:\$p > svg > foreignObject > section:where(.invert){color-scheme:dark}div#\:\$p > svg > foreignObject > section{-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%;margin:0;font-weight:var(--base-text-weight-normal, 400);color:var(--fgColor-default);background-color:var(--bgColor-default);font-family:var(--fontStack-sansSerif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji");font-size:16px;line-height:1.5;word-wrap:break-word}div#\:\$p > svg > foreignObject > section{--marpit-root-font-size:16px}div#\:\$p > svg > foreignObject > section a{text-decoration:underline;text-underline-offset:calc(var(--marpit-root-font-size, 1rem) * .2)}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1):hover .anchor .octicon-link:before,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2):hover .anchor .octicon-link:before,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3):hover .anchor .octicon-link:before,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4):hover .anchor .octicon-link:before,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5):hover .anchor .octicon-link:before,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6):hover .anchor .octicon-link:before{width:16px;height:16px;content:" ";display:inline-block;background-color:currentColor;-webkit-mask-image:url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 0 0 1.06 1.06l1.25-1.25a2 2 0 1 1 2.83 2.83l-2.5 2.5a2 2 0 0 1-2.83 0 .75.75 0 0 0-1.06 1.06 3.5 3.5 0 0 0 4.95 0l2.5-2.5a3.5 3.5 0 0 0-4.95-4.95zm-4.69 9.64a2 2 0 0 1 0-2.83l2.5-2.5a2 2 0 0 1 2.83 0 .75.75 0 0 0 1.06-1.06 3.5 3.5 0 0 0-4.95 0l-2.5 2.5a3.5 3.5 0 0 0 4.95 4.95l1.25-1.25a.75.75 0 0 0-1.06-1.06l-1.25 1.25a2 2 0 0 1-2.83 0"/></svg>');mask-image:url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.775 3.275a.75.75 0 0 0 1.06 1.06l1.25-1.25a2 2 0 1 1 2.83 2.83l-2.5 2.5a2 2 0 0 1-2.83 0 .75.75 0 0 0-1.06 1.06 3.5 3.5 0 0 0 4.95 0l2.5-2.5a3.5 3.5 0 0 0-4.95-4.95zm-4.69 9.64a2 2 0 0 1 0-2.83l2.5-2.5a2 2 0 0 1 2.83 0 .75.75 0 0 0 1.06-1.06 3.5 3.5 0 0 0-4.95 0l-2.5 2.5a3.5 3.5 0 0 0 4.95 4.95l1.25-1.25a.75.75 0 0 0-1.06-1.06l-1.25 1.25a2 2 0 0 1-2.83 0"/></svg>')}div#\:\$p > svg > foreignObject > section details,div#\:\$p > svg > foreignObject > section figcaption,div#\:\$p > svg > foreignObject > section figure{display:block}div#\:\$p > svg > foreignObject > section summary{display:list-item}div#\:\$p > svg > foreignObject > section [hidden]{display:none!important}div#\:\$p > svg > foreignObject > section a{background-color:transparent;color:var(--fgColor-accent);text-decoration:none}div#\:\$p > svg > foreignObject > section abbr[title]{border-bottom:none;-webkit-text-decoration:underline dotted;text-decoration:underline dotted}div#\:\$p > svg > foreignObject > section b,div#\:\$p > svg > foreignObject > section strong{font-weight:var(--base-text-weight-semibold, 600)}div#\:\$p > svg > foreignObject > section dfn{font-style:italic}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1){margin:.67em 0;font-weight:var(--base-text-weight-semibold, 600);padding-bottom:.3em;font-size:2em;border-bottom:1px solid var(--borderColor-muted)}div#\:\$p > svg > foreignObject > section mark{background-color:var(--bgColor-attention-muted);color:var(--fgColor-default)}div#\:\$p > svg > foreignObject > section small{font-size:90%}div#\:\$p > svg > foreignObject > section sub,div#\:\$p > svg > foreignObject > section sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}div#\:\$p > svg > foreignObject > section sub{bottom:-.25em}div#\:\$p > svg > foreignObject > section sup{top:-.5em}div#\:\$p > svg > foreignObject > section img{border-style:none;max-width:100%;box-sizing:content-box}div#\:\$p > svg > foreignObject > section code,div#\:\$p > svg > foreignObject > section kbd,div#\:\$p > svg > foreignObject > section :is(pre, marp-pre),div#\:\$p > svg > foreignObject > section samp{font-family:monospace;font-size:1em}div#\:\$p > svg > foreignObject > section figure{margin:1em var(--base-size-40)}div#\:\$p > svg > foreignObject > section hr{box-sizing:content-box;overflow:hidden;background:transparent;height:.25em;padding:0;margin:var(--base-size-24) 0;background-color:var(--borderColor-default);border:0}div#\:\$p > svg > foreignObject > section input{font:inherit;margin:0;overflow:visible;font-family:inherit;font-size:inherit;line-height:inherit}div#\:\$p > svg > foreignObject > section [type=button],div#\:\$p > svg > foreignObject > section [type=reset],div#\:\$p > svg > foreignObject > section [type=submit]{-webkit-appearance:button;-moz-appearance:button;appearance:button}div#\:\$p > svg > foreignObject > section [type=checkbox],div#\:\$p > svg > foreignObject > section [type=radio]{box-sizing:border-box;padding:0}div#\:\$p > svg > foreignObject > section [type=number]::-webkit-inner-spin-button,div#\:\$p > svg > foreignObject > section [type=number]::-webkit-outer-spin-button{height:auto}div#\:\$p > svg > foreignObject > section [type=search]::-webkit-search-cancel-button,div#\:\$p > svg > foreignObject > section [type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}div#\:\$p > svg > foreignObject > section ::-webkit-input-placeholder{color:inherit;opacity:.54}div#\:\$p > svg > foreignObject > section ::-webkit-file-upload-button{-webkit-appearance:button;appearance:button;font:inherit}div#\:\$p > svg > foreignObject > section a:hover{text-decoration:underline}div#\:\$p > svg > foreignObject > section ::-moz-placeholder{color:var(--fgColor-muted);opacity:1}div#\:\$p > svg > foreignObject > section ::placeholder{color:var(--fgColor-muted);opacity:1}div#\:\$p > svg > foreignObject > section hr:after,div#\:\$p > svg > foreignObject > section hr:before{display:table;content:""}div#\:\$p > svg > foreignObject > section hr:after{clear:both}div#\:\$p > svg > foreignObject > section table{border-spacing:0;border-collapse:collapse;display:block;width:-moz-max-content;width:max-content;max-width:100%;overflow:auto;font-variant:tabular-nums}div#\:\$p > svg > foreignObject > section td,div#\:\$p > svg > foreignObject > section th{padding:0}div#\:\$p > svg > foreignObject > section details summary{cursor:pointer}div#\:\$p > svg > foreignObject > section [role=button]:focus,div#\:\$p > svg > foreignObject > section a:focus,div#\:\$p > svg > foreignObject > section input[type=checkbox]:focus,div#\:\$p > svg > foreignObject > section input[type=radio]:focus{outline:2px solid var(--focus-outlineColor);outline-offset:-2px;box-shadow:none}div#\:\$p > svg > foreignObject > section [role=button]:focus:not(:focus-visible),div#\:\$p > svg > foreignObject > section a:focus:not(:focus-visible),div#\:\$p > svg > foreignObject > section input[type=checkbox]:focus:not(:focus-visible),div#\:\$p > svg > foreignObject > section input[type=radio]:focus:not(:focus-visible){outline:1px solid transparent}div#\:\$p > svg > foreignObject > section [role=button]:focus-visible,div#\:\$p > svg > foreignObject > section a:focus-visible,div#\:\$p > svg > foreignObject > section input[type=checkbox]:focus-visible,div#\:\$p > svg > foreignObject > section input[type=radio]:focus-visible{outline:2px solid var(--focus-outlineColor);outline-offset:-2px;box-shadow:none}div#\:\$p > svg > foreignObject > section a:not([class]):focus,div#\:\$p > svg > foreignObject > section a:not([class]):focus-visible,div#\:\$p > svg > foreignObject > section input[type=checkbox]:focus,div#\:\$p > svg > foreignObject > section input[type=checkbox]:focus-visible,div#\:\$p > svg > foreignObject > section input[type=radio]:focus,div#\:\$p > svg > foreignObject > section input[type=radio]:focus-visible{outline-offset:0}div#\:\$p > svg > foreignObject > section kbd{display:inline-block;padding:var(--base-size-4);font:11px var(--fontStack-monospace, ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace);line-height:10px;color:var(--fgColor-default);vertical-align:middle;background-color:var(--bgColor-muted);border-bottom-color:var(--borderColor-neutral-muted);border:1px solid var(--borderColor-neutral-muted);border-radius:6px;box-shadow:inset 0 -1px 0 var(--borderColor-neutral-muted)}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1),div#\:\$p > svg > foreignObject > section :is(h2, marp-h2),div#\:\$p > svg > foreignObject > section :is(h3, marp-h3),div#\:\$p > svg > foreignObject > section :is(h4, marp-h4),div#\:\$p > svg > foreignObject > section :is(h5, marp-h5),div#\:\$p > svg > foreignObject > section :is(h6, marp-h6){margin-top:var(--base-size-24);margin-bottom:var(--base-size-16);font-weight:var(--base-text-weight-semibold, 600);line-height:1.25}div#\:\$p > svg > foreignObject > section :is(h2, marp-h2){padding-bottom:.3em;font-size:1.5em;border-bottom:1px solid var(--borderColor-muted)}div#\:\$p > svg > foreignObject > section :is(h2, marp-h2),div#\:\$p > svg > foreignObject > section :is(h3, marp-h3){font-weight:var(--base-text-weight-semibold, 600)}div#\:\$p > svg > foreignObject > section :is(h3, marp-h3){font-size:1.25em}div#\:\$p > svg > foreignObject > section :is(h4, marp-h4){font-size:1em}div#\:\$p > svg > foreignObject > section :is(h4, marp-h4),div#\:\$p > svg > foreignObject > section :is(h5, marp-h5){font-weight:var(--base-text-weight-semibold, 600)}div#\:\$p > svg > foreignObject > section :is(h5, marp-h5){font-size:.875em}div#\:\$p > svg > foreignObject > section :is(h6, marp-h6){font-weight:var(--base-text-weight-semibold, 600);font-size:.85em;color:var(--fgColor-muted)}div#\:\$p > svg > foreignObject > section p{margin-top:0;margin-bottom:10px}div#\:\$p > svg > foreignObject > section blockquote{margin:0;padding:0 1em;color:var(--fgColor-muted);border-left:.25em solid var(--borderColor-default)}div#\:\$p > svg > foreignObject > section ol,div#\:\$p > svg > foreignObject > section ul{margin-top:0;margin-bottom:0;padding-left:2em}div#\:\$p > svg > foreignObject > section ol ol,div#\:\$p > svg > foreignObject > section ul ol{list-style-type:lower-roman}div#\:\$p > svg > foreignObject > section ol ol ol,div#\:\$p > svg > foreignObject > section ol ul ol,div#\:\$p > svg > foreignObject > section ul ol ol,div#\:\$p > svg > foreignObject > section ul ul ol{list-style-type:lower-alpha}div#\:\$p > svg > foreignObject > section dd{margin-left:0}div#\:\$p > svg > foreignObject > section code,div#\:\$p > svg > foreignObject > section :is(pre, marp-pre),div#\:\$p > svg > foreignObject > section samp,div#\:\$p > svg > foreignObject > section tt{font-family:var(--fontStack-monospace, ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace);font-size:12px}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre){margin-top:0;margin-bottom:0;word-wrap:normal}div#\:\$p > svg > foreignObject > section .octicon{display:inline-block;overflow:visible!important;vertical-align:text-bottom;fill:currentColor}div#\:\$p > svg > foreignObject > section input::-webkit-inner-spin-button,div#\:\$p > svg > foreignObject > section input::-webkit-outer-spin-button{margin:0;-webkit-appearance:none;appearance:none}div#\:\$p > svg > foreignObject > section .mr-2{margin-right:var(--base-size-8, 8px)!important}div#\:\$p > svg > foreignObject > section:after,div#\:\$p > svg > foreignObject > section:before{display:table}div#\:\$p > svg > foreignObject > section:after{clear:both}div#\:\$p > svg > foreignObject > section>:first-child{margin-top:0!important}div#\:\$p > svg > foreignObject > section>:last-child{margin-bottom:0!important}div#\:\$p > svg > foreignObject > section a:not([href]){color:inherit;text-decoration:none}div#\:\$p > svg > foreignObject > section .absent{color:var(--fgColor-danger)}div#\:\$p > svg > foreignObject > section .anchor{float:left;padding-right:var(--base-size-4);margin-left:-20px;line-height:1}div#\:\$p > svg > foreignObject > section .anchor:focus{outline:none}div#\:\$p > svg > foreignObject > section blockquote,div#\:\$p > svg > foreignObject > section details,div#\:\$p > svg > foreignObject > section dl,div#\:\$p > svg > foreignObject > section ol,div#\:\$p > svg > foreignObject > section p,div#\:\$p > svg > foreignObject > section :is(pre, marp-pre),div#\:\$p > svg > foreignObject > section table,div#\:\$p > svg > foreignObject > section ul{margin-top:0;margin-bottom:var(--base-size-16)}div#\:\$p > svg > foreignObject > section blockquote>:first-child{margin-top:0}div#\:\$p > svg > foreignObject > section blockquote>:last-child{margin-bottom:0}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1) .octicon-link,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2) .octicon-link,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3) .octicon-link,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4) .octicon-link,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5) .octicon-link,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6) .octicon-link{color:var(--fgColor-default);vertical-align:middle;visibility:hidden}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1):hover .anchor,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2):hover .anchor,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3):hover .anchor,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4):hover .anchor,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5):hover .anchor,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6):hover .anchor{text-decoration:none}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1):hover .anchor .octicon-link,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2):hover .anchor .octicon-link,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3):hover .anchor .octicon-link,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4):hover .anchor .octicon-link,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5):hover .anchor .octicon-link,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6):hover .anchor .octicon-link{visibility:visible}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1) code,div#\:\$p > svg > foreignObject > section :is(h1, marp-h1) tt,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2) code,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2) tt,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3) code,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3) tt,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4) code,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4) tt,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5) code,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5) tt,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6) code,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6) tt{padding:0 .2em;font-size:inherit}div#\:\$p > svg > foreignObject > section summary :is(h1, marp-h1),div#\:\$p > svg > foreignObject > section summary :is(h2, marp-h2),div#\:\$p > svg > foreignObject > section summary :is(h3, marp-h3),div#\:\$p > svg > foreignObject > section summary :is(h4, marp-h4),div#\:\$p > svg > foreignObject > section summary :is(h5, marp-h5),div#\:\$p > svg > foreignObject > section summary :is(h6, marp-h6){display:inline-block}div#\:\$p > svg > foreignObject > section summary :is(h1, marp-h1) .anchor,div#\:\$p > svg > foreignObject > section summary :is(h2, marp-h2) .anchor,div#\:\$p > svg > foreignObject > section summary :is(h3, marp-h3) .anchor,div#\:\$p > svg > foreignObject > section summary :is(h4, marp-h4) .anchor,div#\:\$p > svg > foreignObject > section summary :is(h5, marp-h5) .anchor,div#\:\$p > svg > foreignObject > section summary :is(h6, marp-h6) .anchor{margin-left:-40px}div#\:\$p > svg > foreignObject > section summary :is(h1, marp-h1),div#\:\$p > svg > foreignObject > section summary :is(h2, marp-h2){padding-bottom:0;border-bottom:0}div#\:\$p > svg > foreignObject > section ol.no-list,div#\:\$p > svg > foreignObject > section ul.no-list{padding:0;list-style-type:none}div#\:\$p > svg > foreignObject > section ol[type="a s"]{list-style-type:lower-alpha}div#\:\$p > svg > foreignObject > section ol[type="A s"]{list-style-type:upper-alpha}div#\:\$p > svg > foreignObject > section ol[type="i s"]{list-style-type:lower-roman}div#\:\$p > svg > foreignObject > section ol[type="I s"]{list-style-type:upper-roman}div#\:\$p > svg > foreignObject > section div>ol:not([type]),div#\:\$p > svg > foreignObject > section ol[type="1"]{list-style-type:decimal}div#\:\$p > svg > foreignObject > section ol ol,div#\:\$p > svg > foreignObject > section ol ul,div#\:\$p > svg > foreignObject > section ul ol,div#\:\$p > svg > foreignObject > section ul ul{margin-top:0;margin-bottom:0}div#\:\$p > svg > foreignObject > section li>p{margin-top:var(--base-size-16)}div#\:\$p > svg > foreignObject > section li+li{margin-top:.25em}div#\:\$p > svg > foreignObject > section dl{padding:0}div#\:\$p > svg > foreignObject > section dl dt{padding:0;margin-top:var(--base-size-16);font-size:1em;font-style:italic;font-weight:var(--base-text-weight-semibold, 600)}div#\:\$p > svg > foreignObject > section dl dd{padding:0 var(--base-size-16);margin-bottom:var(--base-size-16)}div#\:\$p > svg > foreignObject > section table th{font-weight:var(--base-text-weight-semibold, 600)}div#\:\$p > svg > foreignObject > section table td,div#\:\$p > svg > foreignObject > section table th{padding:6px 13px;border:1px solid var(--borderColor-default)}div#\:\$p > svg > foreignObject > section table td>:last-child{margin-bottom:0}div#\:\$p > svg > foreignObject > section table tr{background-color:var(--bgColor-default);border-top:1px solid var(--borderColor-muted)}div#\:\$p > svg > foreignObject > section table tr:nth-child(2n){background-color:var(--bgColor-muted)}div#\:\$p > svg > foreignObject > section table img{background-color:transparent}div#\:\$p > svg > foreignObject > section img[align=right]{padding-left:20px}div#\:\$p > svg > foreignObject > section img[align=left]{padding-right:20px}div#\:\$p > svg > foreignObject > section .emoji{max-width:none;vertical-align:text-top;background-color:transparent}div#\:\$p > svg > foreignObject > section :is(span, marp-span).frame,div#\:\$p > svg > foreignObject > section :is(span, marp-span).frame>:is(span, marp-span){display:block;overflow:hidden}div#\:\$p > svg > foreignObject > section :is(span, marp-span).frame>:is(span, marp-span){float:left;width:auto;padding:7px;margin:13px 0 0;border:1px solid var(--borderColor-default)}div#\:\$p > svg > foreignObject > section :is(span, marp-span).frame :is(span, marp-span) img{display:block;float:left}div#\:\$p > svg > foreignObject > section :is(span, marp-span).frame :is(span, marp-span) :is(span, marp-span){display:block;padding:5px 0 0;clear:both;color:var(--fgColor-default)}div#\:\$p > svg > foreignObject > section :is(span, marp-span).align-center{display:block;overflow:hidden;clear:both}div#\:\$p > svg > foreignObject > section :is(span, marp-span).align-center>:is(span, marp-span){display:block;margin:13px auto 0;overflow:hidden;text-align:center}div#\:\$p > svg > foreignObject > section :is(span, marp-span).align-center :is(span, marp-span) img{margin:0 auto;text-align:center}div#\:\$p > svg > foreignObject > section :is(span, marp-span).align-right{display:block;overflow:hidden;clear:both}div#\:\$p > svg > foreignObject > section :is(span, marp-span).align-right>:is(span, marp-span){display:block;margin:13px 0 0;overflow:hidden;text-align:right}div#\:\$p > svg > foreignObject > section :is(span, marp-span).align-right :is(span, marp-span) img{margin:0;text-align:right}div#\:\$p > svg > foreignObject > section :is(span, marp-span).float-left{display:block;float:left;margin-right:13px;overflow:hidden}div#\:\$p > svg > foreignObject > section :is(span, marp-span).float-left :is(span, marp-span){margin:13px 0 0}div#\:\$p > svg > foreignObject > section :is(span, marp-span).float-right{display:block;float:right;margin-left:13px;overflow:hidden}div#\:\$p > svg > foreignObject > section :is(span, marp-span).float-right>:is(span, marp-span){display:block;margin:13px auto 0;overflow:hidden;text-align:right}div#\:\$p > svg > foreignObject > section code,div#\:\$p > svg > foreignObject > section tt{padding:.2em .4em;margin:0;font-size:85%;white-space:break-spaces;background-color:var(--bgColor-neutral-muted);border-radius:6px}div#\:\$p > svg > foreignObject > section code br,div#\:\$p > svg > foreignObject > section tt br{display:none}div#\:\$p > svg > foreignObject > section del code{text-decoration:inherit}div#\:\$p > svg > foreignObject > section samp{font-size:85%}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) code{font-size:100%}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre)>code{padding:0;margin:0;word-break:normal;white-space:pre;background:transparent;border:0}div#\:\$p > svg > foreignObject > section .highlight{margin-bottom:var(--base-size-16)}div#\:\$p > svg > foreignObject > section .highlight :is(pre, marp-pre){margin-bottom:0;word-break:normal}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre){padding:var(--base-size-16);overflow:auto;font-size:85%;line-height:1.45;color:var(--fgColor-default);background-color:var(--bgColor-muted);border-radius:6px}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) code,div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) tt{display:inline;padding:0;margin:0;overflow:visible;line-height:inherit;word-wrap:normal;background-color:transparent;border:0}div#\:\$p > svg > foreignObject > section .csv-data td,div#\:\$p > svg > foreignObject > section .csv-data th{padding:5px;overflow:hidden;font-size:12px;line-height:1;text-align:left;white-space:nowrap}div#\:\$p > svg > foreignObject > section .csv-data .blob-num{padding:10px var(--base-size-8) 9px;text-align:right;background:var(--bgColor-default);border:0}div#\:\$p > svg > foreignObject > section .csv-data tr{border-top:0}div#\:\$p > svg > foreignObject > section .csv-data th{font-weight:var(--base-text-weight-semibold, 600);background:var(--bgColor-muted);border-top:0}div#\:\$p > svg > foreignObject > section [data-footnote-ref]:before{content:"["}div#\:\$p > svg > foreignObject > section [data-footnote-ref]:after{content:"]"}div#\:\$p > svg > foreignObject > section .footnotes{font-size:12px;color:var(--fgColor-muted);border-top:1px solid var(--borderColor-default)}div#\:\$p > svg > foreignObject > section div#\:\$p > svg > foreignObject > section section.footnotes{--marpit-root-font-size:12px}div#\:\$p > svg > foreignObject > section .footnotes ol,div#\:\$p > svg > foreignObject > section .footnotes ol ul{padding-left:var(--base-size-16)}div#\:\$p > svg > foreignObject > section .footnotes ol ul{display:inline-block;margin-top:var(--base-size-16)}div#\:\$p > svg > foreignObject > section .footnotes li{position:relative}div#\:\$p > svg > foreignObject > section .footnotes li:target:before{position:absolute;top:calc(var(--base-size-8)*-1);right:calc(var(--base-size-8)*-1);bottom:calc(var(--base-size-8)*-1);left:calc(var(--base-size-24)*-1);pointer-events:none;content:"";border:2px solid var(--borderColor-accent-emphasis);border-radius:6px}div#\:\$p > svg > foreignObject > section .footnotes li:target{color:var(--fgColor-default)}div#\:\$p > svg > foreignObject > section .footnotes .data-footnote-backref g-emoji{font-family:monospace}div#\:\$p > svg > foreignObject > section .pl-c{color:var(--color-prettylights-syntax-comment)}div#\:\$p > svg > foreignObject > section .pl-c1,div#\:\$p > svg > foreignObject > section .pl-s .pl-v{color:var(--color-prettylights-syntax-constant)}div#\:\$p > svg > foreignObject > section .pl-e,div#\:\$p > svg > foreignObject > section .pl-en{color:var(--color-prettylights-syntax-entity)}div#\:\$p > svg > foreignObject > section .pl-s .pl-s1,div#\:\$p > svg > foreignObject > section .pl-smi{color:var(--color-prettylights-syntax-storage-modifier-import)}div#\:\$p > svg > foreignObject > section .pl-ent{color:var(--color-prettylights-syntax-entity-tag)}div#\:\$p > svg > foreignObject > section .pl-k{color:var(--color-prettylights-syntax-keyword)}div#\:\$p > svg > foreignObject > section .pl-pds,div#\:\$p > svg > foreignObject > section .pl-s,div#\:\$p > svg > foreignObject > section .pl-s .pl-pse .pl-s1,div#\:\$p > svg > foreignObject > section .pl-sr,div#\:\$p > svg > foreignObject > section .pl-sr .pl-cce,div#\:\$p > svg > foreignObject > section .pl-sr .pl-sra,div#\:\$p > svg > foreignObject > section .pl-sr .pl-sre{color:var(--color-prettylights-syntax-string)}div#\:\$p > svg > foreignObject > section .pl-smw,div#\:\$p > svg > foreignObject > section .pl-v{color:var(--color-prettylights-syntax-variable)}div#\:\$p > svg > foreignObject > section .pl-bu{color:var(--color-prettylights-syntax-brackethighlighter-unmatched)}div#\:\$p > svg > foreignObject > section .pl-ii{color:var(--color-prettylights-syntax-invalid-illegal-text);background-color:var(--color-prettylights-syntax-invalid-illegal-bg)}div#\:\$p > svg > foreignObject > section .pl-c2{color:var(--color-prettylights-syntax-carriage-return-text);background-color:var(--color-prettylights-syntax-carriage-return-bg)}div#\:\$p > svg > foreignObject > section .pl-sr .pl-cce{font-weight:700;color:var(--color-prettylights-syntax-string-regexp)}div#\:\$p > svg > foreignObject > section .pl-ml{color:var(--color-prettylights-syntax-markup-list)}div#\:\$p > svg > foreignObject > section .pl-mh,div#\:\$p > svg > foreignObject > section .pl-mh .pl-en,div#\:\$p > svg > foreignObject > section .pl-ms{font-weight:700;color:var(--color-prettylights-syntax-markup-heading)}div#\:\$p > svg > foreignObject > section .pl-mi{font-style:italic;color:var(--color-prettylights-syntax-markup-italic)}div#\:\$p > svg > foreignObject > section .pl-mb{font-weight:700;color:var(--color-prettylights-syntax-markup-bold)}div#\:\$p > svg > foreignObject > section .pl-md{color:var(--color-prettylights-syntax-markup-deleted-text);background-color:var(--color-prettylights-syntax-markup-deleted-bg)}div#\:\$p > svg > foreignObject > section .pl-mi1{color:var(--color-prettylights-syntax-markup-inserted-text);background-color:var(--color-prettylights-syntax-markup-inserted-bg)}div#\:\$p > svg > foreignObject > section .pl-mc{color:var(--color-prettylights-syntax-markup-changed-text);background-color:var(--color-prettylights-syntax-markup-changed-bg)}div#\:\$p > svg > foreignObject > section .pl-mi2{color:var(--color-prettylights-syntax-markup-ignored-text);background-color:var(--color-prettylights-syntax-markup-ignored-bg)}div#\:\$p > svg > foreignObject > section .pl-mdr{font-weight:700;color:var(--color-prettylights-syntax-meta-diff-range)}div#\:\$p > svg > foreignObject > section .pl-ba{color:var(--color-prettylights-syntax-brackethighlighter-angle)}div#\:\$p > svg > foreignObject > section .pl-sg{color:var(--color-prettylights-syntax-sublimelinter-gutter-mark)}div#\:\$p > svg > foreignObject > section .pl-corl{text-decoration:underline;color:var(--color-prettylights-syntax-constant-other-reference-link)}div#\:\$p > svg > foreignObject > section [role=button]:focus:not(:focus-visible),div#\:\$p > svg > foreignObject > section [role=tabpanel][tabindex="0"]:focus:not(:focus-visible),div#\:\$p > svg > foreignObject > section a:focus:not(:focus-visible),div#\:\$p > svg > foreignObject > section button:focus:not(:focus-visible),div#\:\$p > svg > foreignObject > section summary:focus:not(:focus-visible){outline:none;box-shadow:none}div#\:\$p > svg > foreignObject > section [tabindex="0"]:focus:not(:focus-visible),div#\:\$p > svg > foreignObject > section details-dialog:focus:not(:focus-visible){outline:none}div#\:\$p > svg > foreignObject > section g-emoji{display:inline-block;min-width:1ch;font-family:Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol;font-size:1em;font-style:normal!important;font-weight:var(--base-text-weight-normal, 400);line-height:1;vertical-align:-.075em}div#\:\$p > svg > foreignObject > section g-emoji img{width:1em;height:1em}div#\:\$p > svg > foreignObject > section a:has(>p,>div,>:is(pre, marp-pre),>blockquote){display:block}div#\:\$p > svg > foreignObject > section a:has(>p,>div,>:is(pre, marp-pre),>blockquote):not(:has(.snippet-clipboard-content,>:is(pre, marp-pre))){width:-moz-fit-content;width:fit-content}div#\:\$p > svg > foreignObject > section a:has(>p,>div,>:is(pre, marp-pre),>blockquote):has(.snippet-clipboard-content,>:is(pre, marp-pre)):focus-visible{outline:2px solid var(--focus-outlineColor);outline-offset:2px}div#\:\$p > svg > foreignObject > section .task-list-item{list-style-type:none}div#\:\$p > svg > foreignObject > section .task-list-item label{font-weight:var(--base-text-weight-normal, 400)}div#\:\$p > svg > foreignObject > section .task-list-item.enabled label{cursor:pointer}div#\:\$p > svg > foreignObject > section .task-list-item+.task-list-item{margin-top:var(--base-size-4)}div#\:\$p > svg > foreignObject > section .task-list-item .handle{display:none}div#\:\$p > svg > foreignObject > section .task-list-item-checkbox{margin:0 .2em .25em -1.4em;vertical-align:middle}div#\:\$p > svg > foreignObject > section ul:dir(rtl) .task-list-item-checkbox{margin:0 -1.6em .25em .2em}div#\:\$p > svg > foreignObject > section ol:dir(rtl) .task-list-item-checkbox{margin:0 -1.6em .25em .2em}div#\:\$p > svg > foreignObject > section .contains-task-list:focus-within .task-list-item-convert-container,div#\:\$p > svg > foreignObject > section .contains-task-list:hover .task-list-item-convert-container{display:block;width:auto;height:24px;overflow:visible;clip-path:none}div#\:\$p > svg > foreignObject > section ::-webkit-calendar-picker-indicator{filter:invert(50%)}div#\:\$p > svg > foreignObject > section .markdown-alert{padding:var(--base-size-8) var(--base-size-16);margin-bottom:var(--base-size-16);color:inherit;border-left:.25em solid var(--borderColor-default)}div#\:\$p > svg > foreignObject > section .markdown-alert>:first-child{margin-top:0}div#\:\$p > svg > foreignObject > section .markdown-alert>:last-child{margin-bottom:0}div#\:\$p > svg > foreignObject > section .markdown-alert .markdown-alert-title{display:flex;font-weight:var(--base-text-weight-medium, 500);align-items:center;line-height:1}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-note{border-left-color:var(--borderColor-accent-emphasis)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-note .markdown-alert-title{color:var(--fgColor-accent)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-important{border-left-color:var(--borderColor-done-emphasis)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-important .markdown-alert-title{color:var(--fgColor-done)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-warning{border-left-color:var(--borderColor-attention-emphasis)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-warning .markdown-alert-title{color:var(--fgColor-attention)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-tip{border-left-color:var(--borderColor-success-emphasis)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-tip .markdown-alert-title{color:var(--fgColor-success)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-caution{border-left-color:var(--borderColor-danger-emphasis)}div#\:\$p > svg > foreignObject > section .markdown-alert.markdown-alert-caution .markdown-alert-title{color:var(--fgColor-danger)}div#\:\$p > svg > foreignObject > section>:first-child>.heading-element:first-child{margin-top:0!important}div#\:\$p > svg > foreignObject > section .highlight :is(pre, marp-pre):has(+.zeroclipboard-container){min-height:52px}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1){color:var(--h1-color);font-size:1.6em}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1),div#\:\$p > svg > foreignObject > section :is(h2, marp-h2){border-bottom:none}div#\:\$p > svg > foreignObject > section :is(h2, marp-h2){font-size:1.3em}div#\:\$p > svg > foreignObject > section :is(h3, marp-h3){font-size:1.1em}div#\:\$p > svg > foreignObject > section :is(h4, marp-h4){font-size:1.05em}div#\:\$p > svg > foreignObject > section :is(h5, marp-h5){font-size:1em}div#\:\$p > svg > foreignObject > section :is(h6, marp-h6){font-size:.9em}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1) strong,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2) strong,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3) strong,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4) strong,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5) strong,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6) strong{font-weight:inherit;color:var(--heading-strong-color)}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h2, marp-h2)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h3, marp-h3)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h4, marp-h4)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h5, marp-h5)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h6, marp-h6)::part(auto-scaling){max-height:563px}div#\:\$p > svg > foreignObject > section hr{height:0;padding-top:.25em}div#\:\$p > svg > foreignObject > section img{background-color:transparent}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre){border:1px solid var(--borderColor-default);line-height:1.15;overflow:visible}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre)::part(auto-scaling){max-height:529px}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs){color:var(--color-prettylights-syntax-storage-modifier-import)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-doctag),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-keyword),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-meta .hljs-keyword),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-template-tag),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-template-variable),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-type),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-variable.language_){color:var(--color-prettylights-syntax-keyword)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-title),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-title.class_),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-title.class_.inherited__),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-title.function_){color:var(--color-prettylights-syntax-entity)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-attr),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-attribute),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-literal),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-meta),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-number),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-operator),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-attr),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-class),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-id),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-variable){color:var(--color-prettylights-syntax-constant)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-meta .hljs-string),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-regexp),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-string){color:var(--color-prettylights-syntax-string)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-built_in),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-symbol){color:var(--color-prettylights-syntax-variable)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-code),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-comment),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-formula){color:var(--color-prettylights-syntax-comment)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-name),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-quote),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-pseudo),div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-selector-tag){color:var(--color-prettylights-syntax-entity-tag)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-subst){color:var(--color-prettylights-syntax-storage-modifier-import)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-section){font-weight:700;color:var(--color-prettylights-syntax-markup-heading)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-bullet){color:var(--color-prettylights-syntax-markup-list)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-emphasis){font-style:italic;color:var(--color-prettylights-syntax-markup-italic)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-strong){font-weight:700;color:var(--color-prettylights-syntax-markup-bold)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-addition){color:var(--color-prettylights-syntax-markup-inserted-text);background-color:var(--color-prettylights-syntax-markup-inserted-bg)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) :where(.hljs-deletion){color:var(--color-prettylights-syntax-markup-deleted-text);background-color:var(--color-prettylights-syntax-markup-deleted-bg)}div#\:\$p > svg > foreignObject > section footer,div#\:\$p > svg > foreignObject > section header{margin:0;position:absolute;left:30px;color:var(--header-footer-color);font-size:18px}div#\:\$p > svg > foreignObject > section header{top:21px}div#\:\$p > svg > foreignObject > section footer{bottom:21px}div#\:\$p > svg > foreignObject > section{--h1-color:light-dark(#246, #cee7ff);--header-footer-color:light-dark(hsla(0,0%,40%,.75), hsla(0,0%,60%,.75));--heading-strong-color:light-dark(#48c, #7bf);--paginate-color:light-dark(#777, #999);--base-size-4:4px;--base-size-8:8px;--base-size-16:16px;--base-size-24:24px;--base-size-40:40px;display:block;font-size:29px;height:720px;padding:78.5px;place-content:safe center center;width:1280px;flex-flow:column nowrap;align-items:stretch}div#\:\$p > svg > foreignObject > section{--marpit-root-font-size:29px}div#\:\$p > svg > foreignObject > section>:last-child,div#\:\$p > svg > foreignObject > section[data-footer]>:nth-last-child(2){margin-bottom:0}div#\:\$p > svg > foreignObject > section>:first-child,div#\:\$p > svg > foreignObject > section>header:first-child+*{margin-top:0}div#\:\$p > svg > foreignObject > section:after{position:absolute;padding:0;right:30px;bottom:21px;font-size:24px;color:var(--paginate-color)}div#\:\$p > svg > foreignObject > section:after{--marpit-root-font-size:24px}div#\:\$p > svg > foreignObject > section[data-color] :is(h1, marp-h1),div#\:\$p > svg > foreignObject > section[data-color] :is(h2, marp-h2),div#\:\$p > svg > foreignObject > section[data-color] :is(h3, marp-h3),div#\:\$p > svg > foreignObject > section[data-color] :is(h4, marp-h4),div#\:\$p > svg > foreignObject > section[data-color] :is(h5, marp-h5),div#\:\$p > svg > foreignObject > section[data-color] :is(h6, marp-h6){color:currentcolor}div#\:\$p > svg > foreignObject > :where(section){container-type:size}div#\:\$p > svg > foreignObject > section img[data-marp-twemoji]{background:transparent;height:1em;margin:0 .05em 0 .1em;vertical-align:-.1em;width:1em}div#\:\$p > svg > foreignObject > :where(section):not([\20 root]){--orange: #ff7900;--orange-line: rgba(255, 121, 0, 0.45);--bg: #0c0c0c;--surface: #161616;--surface-2: #1f1f1f;--border: #2c2c2c;--text: #f2f2f2;--muted: #a3a3a3;--faint: #6e6e6e;--font: 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;--mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;}div#\:\$p > svg > foreignObject > section{background:var(--bg);color:var(--text);font-family:var(--font);font-size:25px;line-height:1.45;padding:80px 84px 70px;display:flex;flex-direction:column;justify-content:flex-start}div#\:\$p > svg > foreignObject > section{--marpit-root-font-size: 25px}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1){font-size:42px;font-weight:700;line-height:1.15;color:var(--text);margin:0 0 26px;padding:0;border:0}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1)::after{content:'';display:block;width:48px;height:4px;margin-top:14px;border-radius:2px;background:var(--orange)}div#\:\$p > svg > foreignObject > section :is(h2, marp-h2){font-size:28px;font-weight:600;color:var(--text);margin:0 0 14px;border:0}div#\:\$p > svg > foreignObject > section p{margin:0 0 14px}div#\:\$p > svg > foreignObject > section ul, div#\:\$p > svg > foreignObject > section ol{margin:0 0 14px;padding-left:1.1em}div#\:\$p > svg > foreignObject > section li{margin:0.25em 0}div#\:\$p > svg > foreignObject > section li::marker{color:var(--orange)}div#\:\$p > svg > foreignObject > section strong{color:var(--text);font-weight:700}div#\:\$p > svg > foreignObject > section em{color:var(--muted);font-style:normal}div#\:\$p > svg > foreignObject > section a{color:var(--orange);text-decoration:none;border-bottom:1px solid var(--orange-line)}div#\:\$p > svg > foreignObject > section p:has(> img:only-child){text-align:center;margin:8px 0 18px}div#\:\$p > svg > foreignObject > section img{background:transparent}div#\:\$p > svg > foreignObject > section code{font-family:var(--mono);font-size:0.84em;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0.05em 0.35em}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre){background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:6px;padding:16px 20px;margin:0 0 16px;font-size:18px;line-height:1.45}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) code{font-size:1em;background:none;border:0;padding:0;color:var(--text)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) .hljs-keyword, div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) .hljs-attr, div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) .hljs-built_in, div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) .hljs-selector-tag{color:var(--orange)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) .hljs-string, div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) .hljs-number, div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) .hljs-literal{color:#e8c9a8}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) .hljs-comment{color:var(--faint)}div#\:\$p > svg > foreignObject > section blockquote{margin:10px 0 0;padding:14px 22px;border:0;border-left:4px solid var(--orange);border-radius:0 6px 6px 0;background:var(--surface);color:var(--text);font-size:23px}div#\:\$p > svg > foreignObject > section blockquote p{margin:0}div#\:\$p > svg > foreignObject > section table{display:table;width:100%;border-collapse:collapse;border-spacing:0;font-size:21px;margin:0 0 16px}div#\:\$p > svg > foreignObject > section table tr, div#\:\$p > svg > foreignObject > section table tr:nth-child(2n){background:transparent}div#\:\$p > svg > foreignObject > section th, div#\:\$p > svg > foreignObject > section td{border:0;border-bottom:1px solid var(--border);padding:10px 14px;text-align:left;vertical-align:top;background:transparent}div#\:\$p > svg > foreignObject > section th{color:var(--muted);font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;border-bottom:2px solid var(--orange)}div#\:\$p > svg > foreignObject > section td:first-child{color:var(--muted);white-space:nowrap}div#\:\$p > svg > foreignObject > section header{top:30px;left:84px;right:84px;padding:0;font-size:14px;letter-spacing:0.12em;text-transform:uppercase;color:var(--faint)}div#\:\$p > svg > foreignObject > section footer{bottom:26px;left:84px;padding:0;font-size:14px;color:var(--faint)}div#\:\$p > svg > foreignObject > section::after{bottom:26px;right:84px;padding:0;font-size:14px;color:var(--faint)}div#\:\$p > svg > foreignObject > section::after{--marpit-root-font-size: 14px}div#\:\$p > svg > foreignObject > section.lead{justify-content:center;border-left:10px solid var(--orange);padding-left:110px}div#\:\$p > svg > foreignObject > section.lead :is(h1, marp-h1){font-size:58px;max-width:950px}div#\:\$p > svg > foreignObject > section.lead p{font-size:28px;color:var(--muted)}div#\:\$p > svg > foreignObject > section.lead em{display:block;margin-top:26px;font-size:18px;color:var(--faint)}div#\:\$p > svg > foreignObject > section.dense table{font-size:18px}div#\:\$p > svg > foreignObject > section.dense th, div#\:\$p > svg > foreignObject > section.dense td{padding:7px 12px}div#\:\$p > svg > foreignObject > section.dense td code{font-size:0.8em}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"]{columns:initial!important;display:block!important;padding:0!important}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"]::before, div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"]::after, div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="content"]::before, div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="content"]::after{display:none!important}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container]{all:initial;display:flex;flex-direction:row;height:100%;overflow:hidden;width:100%}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container][data-marpit-advanced-background-direction="vertical"]{flex-direction:column}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"][data-marpit-advanced-background-split] > div[data-marpit-advanced-background-container]{width:var(--marpit-advanced-background-split, 50%)}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"][data-marpit-advanced-background-split="right"] > div[data-marpit-advanced-background-container]{margin-left:calc(100% - var(--marpit-advanced-background-split, 50%))}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container] > figure{all:initial;background-position:center;background-repeat:no-repeat;background-size:cover;flex:auto;margin:0}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container] > figure > figcaption{position:absolute;border:0;clip:rect(0, 0, 0, 0);height:1px;margin:-1px;overflow:hidden;padding:0;white-space:nowrap;width:1px}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="content"], div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="pseudo"]{background:transparent!important}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="pseudo"], div#\:\$p > svg[data-marpit-svg] > foreignObject[data-marpit-advanced-background="pseudo"]{pointer-events:none!important}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background-split]{width:100%;height:100%}
+</style></head><body><div class="bespoke-marp-osc"><button data-bespoke-marp-osc="prev" tabindex="-1" title="Previous slide">Previous slide</button><span data-bespoke-marp-osc="page"></span><button data-bespoke-marp-osc="next" tabindex="-1" title="Next slide">Next slide</button><button data-bespoke-marp-osc="fullscreen" tabindex="-1" title="Toggle fullscreen (f)">Toggle fullscreen</button><button data-bespoke-marp-osc="overview" tabindex="-1" title="Toggle overview view (o)">Toggle overview view</button><button data-bespoke-marp-osc="presenter" tabindex="-1" title="Open presenter view (p)">Open presenter view</button></div><div id=":$p"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="1" data-class="lead" data-theme="orange-dark" data-lang="fr" lang="fr" class="lead" style="--class:lead;--theme:orange-dark;--lang:fr;">
+<h1 id="feature-flags">Feature flags</h1>
+<p>Décider quand et pour qui activer une fonctionnalité</p>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="2" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 1 · Le problème" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="2" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 1 · Le problème;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 1 · Le problème</header>
+
+<h1 id="situation-1--le-code-est-pr%C3%AAt-mais-pas-la-date">Situation 1 · Le code est prêt, mais pas la date</h1>
+<ul>
+<li>Le nouvel écran de recherche est <strong>terminé mardi</strong></li>
+<li>Le métier veut l'<strong>ouvrir jeudi</strong>, à un petit groupe</li>
+<li>Sans flag : <strong>garder une branche</strong> de côté, ou <strong>déployer et tout montrer</strong> dès mardi</li>
+</ul>
+<blockquote>
+<p>C'est le <strong>déploiement</strong> qui décide du jour de l'ouverture.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 1 · Le problème" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="3" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 1 · Le problème;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 1 · Le problème</header>
+<h1 id="situation-2--on-voudrait-un-avis-avant-douvrir-%C3%A0-tous">Situation 2 · On voudrait un avis avant d'ouvrir à tous</h1>
+<ul>
+<li>La recette ne ressemble <strong>jamais tout à fait</strong> à la production</li>
+<li>On voudrait que <strong>quelques utilisateurs</strong> essaient d'abord</li>
+<li>Sans flag : une seule version en production → <strong>tout le monde ou personne</strong></li>
+</ul>
+<blockquote>
+<p>Impossible de <strong>choisir qui</strong> voit la nouveauté.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 1 · Le problème" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="4" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 1 · Le problème;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 1 · Le problème</header>
+<h1 id="situation-3--un-bug-en-production">Situation 3 · Un bug en production</h1>
+<p><img src="diagrams/01-bug-cycle.svg" alt="" style="width:1100px;" /></p>
+<ul>
+<li>Pendant tout ce temps, <strong>les utilisateurs subissent le bug</strong></li>
+<li>Revenir en arrière demande <strong>un nouveau déploiement</strong></li>
+</ul>
+<blockquote>
+<p>Et si on pouvait simplement <strong>l'éteindre</strong> ?</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 1 · Le problème" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="5" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 1 · Le problème;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 1 · Le problème</header>
+<h1 id="lid%C3%A9e-en-une-phrase">L'idée en une phrase</h1>
+<p>Un <strong>feature flag</strong> est un interrupteur dans le code, piloté <strong>de l'extérieur du code</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Dans une gare</th>
+<th>Dans notre application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Les deux voies sont <strong>déjà posées</strong></td>
+<td>L'ancien et le nouvel écran sont <strong>déjà livrés</strong></td>
+</tr>
+<tr>
+<td>Le <strong>levier</strong> choisit la voie</td>
+<td>Le <strong>flag</strong> choisit l'écran</td>
+</tr>
+<tr>
+<td>L'aiguilleur ne <strong>reconstruit pas</strong> les rails</td>
+<td>On ne <strong>redéploie pas</strong> pour changer d'écran</td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 2 · Les notions de base" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="6" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 2 · Les notions de base;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 2 · Les notions de base</header>
+
+<h1 id="d%C3%A9ployer-%E2%89%A0-activer">Déployer ≠ Activer</h1>
+<ul>
+<li><strong>Déployer</strong> — mettre une nouvelle version du <strong>code</strong> en production</li>
+<li><strong>Activer</strong> — rendre la <strong>fonctionnalité visible</strong> aux utilisateurs</li>
+</ul>
+<p><img src="diagrams/03-deploy-release.svg" alt="" style="width:1000px;" /></p>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 2 · Les notions de base" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="7" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 2 · Les notions de base;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 2 · Les notions de base</header>
+<h1 id="sc%C3%A9nario-1--la-recherche-plante-en-production">Scénario 1 · La recherche plante en production</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sans flag</strong></td>
+<td>Correctif ou rollback → revue, CI, redéploiement</td>
+</tr>
+<tr>
+<td><strong>Avec flag</strong></td>
+<td>Je passe le flag à <code>false</code> → l'ancien écran revient</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Kill switch</strong> : on éteint d'abord, on corrige ensuite.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 2 · Les notions de base" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="8" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 2 · Les notions de base;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 2 · Les notions de base</header>
+<h1 id="sc%C3%A9nario-2--ouvrir-l%C3%A9cran-par-paliers">Scénario 2 · Ouvrir l'écran par paliers</h1>
+<table>
+<thead>
+<tr>
+<th>Lundi</th>
+<th>Mercredi</th>
+<th>Vendredi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>10 %</strong> des utilisateurs</td>
+<td><strong>50 %</strong></td>
+<td><strong>100 %</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Entre deux paliers : on regarde les <strong>erreurs</strong>, les <strong>temps de réponse</strong>, le <strong>support</strong></li>
+<li>Un souci ? On <strong>redescend à 0 %</strong></li>
+</ul>
+<blockquote>
+<p>Un problème à 10 % touche <strong>une personne sur dix</strong>, pas tout le monde.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 2 · Les notions de base" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="9" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 2 · Les notions de base;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 2 · Les notions de base</header>
+<h1 id="sc%C3%A9nario-3--les-volontaires-dabord">Scénario 3 · Les volontaires d'abord</h1>
+<ul>
+<li>Quelques collègues <strong>volontaires</strong> testent le nouvel écran</li>
+<li>Sur les <strong>vraies données</strong> de production</li>
+<li>Tous les autres gardent l'écran <strong>habituel</strong></li>
+</ul>
+<blockquote>
+<p>Tester en production, <strong>mais pour un groupe choisi</strong>.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 2 · Les notions de base" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="10" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 2 · Les notions de base;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 2 · Les notions de base</header>
+<h1 id="sc%C3%A9nario-4--lequel-des-deux-%C3%A9crans-marche-le-mieux">Scénario 4 · Lequel des deux écrans marche le mieux ?</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Groupe A</th>
+<th>Groupe B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Écran</td>
+<td>Habituel</td>
+<td>Nouveau</td>
+</tr>
+<tr>
+<td>Recherches suivies d'un clic</td>
+<td><strong>?</strong></td>
+<td><strong>?</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Sans mesure <strong>choisie avant de commencer</strong>, ce n'est pas un test A/B.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 2 · Les notions de base" data-class="dense" data-theme="orange-dark" data-lang="fr" lang="fr" class="dense" data-marpit-pagination="11" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 2 · Les notions de base;--class:dense;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 2 · Les notions de base</header>
+
+<h1 id="%C3%A0-quoi-%C3%A7a-sert-concr%C3%A8tement">À quoi ça sert concrètement</h1>
+<table>
+<thead>
+<tr>
+<th>Usage</th>
+<th>Quand</th>
+<th>Ce que ça apporte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kill switch</strong></td>
+<td>Un bug en production</td>
+<td>Revenir à l'ancien comportement <strong>en quelques secondes</strong></td>
+</tr>
+<tr>
+<td><strong>Activation progressive</strong></td>
+<td>Une nouveauté risquée</td>
+<td><strong>Limiter l'impact</strong> d'un problème : 10 %, 50 %, 100 %</td>
+</tr>
+<tr>
+<td><strong>Groupe pilote</strong></td>
+<td>Un besoin de vrais retours</td>
+<td><strong>Tester en production</strong> sans exposer tout le monde</td>
+</tr>
+<tr>
+<td><strong>Test A/B</strong></td>
+<td>Un doute entre deux versions</td>
+<td><strong>Décider sur une mesure</strong>, pas sur une intuition</td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 2 · Les notions de base" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="12" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 2 · Les notions de base;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 2 · Les notions de base</header>
+<h1 id="ce-que-co%C3%BBte-ce-choix">Ce que coûte ce choix</h1>
+<table>
+<thead>
+<tr>
+<th>Coût</th>
+<th>Comment le limiter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Deux comportements</strong> à maintenir</td>
+<td>Tester avec le flag <strong>activé et désactivé</strong></td>
+</tr>
+<tr>
+<td>Des flags oubliés deviennent <strong>de la dette</strong></td>
+<td>Un <strong>responsable</strong> et une <strong>date de retrait</strong> par flag temporaire</td>
+</tr>
+<tr>
+<td>Un <strong>point de panne</strong> de plus si un service décide</td>
+<td>Un <strong>repli sûr</strong>, et un repli <strong>visible</strong></td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 2 · Les notions de base" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="13" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 2 · Les notions de base;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 2 · Les notions de base</header>
+<h1 id="le-vocabulaire-minimal">Le vocabulaire minimal</h1>
+<table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Signification</th>
+<th>Dans notre exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flag</strong></td>
+<td>Le nom de l'interrupteur</td>
+<td><code>nouvel_ecran_recherche</code></td>
+</tr>
+<tr>
+<td><strong>Variation</strong></td>
+<td>Une valeur possible</td>
+<td><code>nouveau</code> (true) · <code>habituel</code> (false)</td>
+</tr>
+<tr>
+<td><strong>Valeur de repli</strong></td>
+<td>Si on ne peut pas décider</td>
+<td><code>false</code> → écran habituel</td>
+</tr>
+<tr>
+<td><strong>Contexte</strong></td>
+<td><em>Qui</em> demande</td>
+<td>L'utilisateur, son groupe</td>
+</tr>
+<tr>
+<td><strong>Ciblage</strong></td>
+<td>Telle variation pour tel contexte</td>
+<td>Groupe pilote → <code>nouveau</code></td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="14" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+
+<h1 id="la-progression">La progression</h1>
+<p><img src="diagrams/05-stairs.svg" alt="" style="width:1000px;" /></p>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="15" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+<h1 id="%C3%A9tape-1--legacy--le-flag-compil%C3%A9">Étape 1 — Legacy : le flag compilé</h1>
+<p>Le flag est un <strong>paramètre Symfony</strong>, embarqué dans la version livrée.</p>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-yaml"><span class="hljs-comment"># config/packages/feature_flags.yaml</span>
+<span class="hljs-attr">parameters:</span>
+  <span class="hljs-attr">feature.nouvel_ecran_recherche:</span> <span class="hljs-literal">false</span>
+</code></pre>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-yaml"><span class="hljs-comment"># config/services.yaml</span>
+<span class="hljs-string">App\Recherche\RechercheController:</span>
+  <span class="hljs-attr">arguments:</span>
+    <span class="hljs-string">$nouvelEcran:</span> <span class="hljs-string">&#x27;%feature.nouvel_ecran_recherche%&#x27;</span>
+</code></pre>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="16" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+<h1 id="%C3%A9tape-1--ce-qui-coince">Étape 1 — Ce qui coince</h1>
+<ul>
+<li>Changer la valeur = <strong>modifier, reconstruire, redéployer</strong></li>
+<li>La valeur est la même <strong>pour tout le monde</strong></li>
+<li>Le mercredi matin, on attend <strong>toujours un déploiement</strong></li>
+</ul>
+<blockquote>
+<p>On a sorti la valeur du code… mais pas de la <strong>version livrée</strong>.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="17" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+<h1 id="%C3%A9tape-2--legacy---le-fichier-relu-%C3%A0-chaud">Étape 2 — Legacy ++ : le fichier relu à chaud</h1>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-yaml"><span class="hljs-comment"># /etc/app/flags.yaml</span>
+<span class="hljs-attr">nouvel_ecran_recherche:</span> <span class="hljs-literal">true</span>
+</code></pre>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-php"><span class="hljs-variable">$flags</span> = <span class="hljs-title class_">Yaml</span>::<span class="hljs-title function_ invoke__">parseFile</span>(<span class="hljs-string">&#x27;/etc/app/flags.yaml&#x27;</span>);
+<span class="hljs-variable">$nouvelEcran</span> = (<span class="hljs-variable">$flags</span>[<span class="hljs-string">&#x27;nouvel_ecran_recherche&#x27;</span>] ?? <span class="hljs-literal">false</span>) === <span class="hljs-literal">true</span>;
+</code></pre>
+<blockquote>
+<p><em>Rappel : à l'étape 1, la valeur était figée dans la version livrée.</em><br />
+Ici, bascule <strong>immédiate</strong>, sans build ni redéploiement.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="18" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+<h1 id="%C3%A9tape-2--ce-qui-coince">Étape 2 — Ce qui coince</h1>
+<ul>
+<li>Toujours <strong>pour tout le monde</strong> : pas de groupe pilote</li>
+<li><strong>Qui</strong> a changé la valeur, et <strong>quand</strong> ? Rien ne le dit</li>
+<li>Un YAML mal écrit → une erreur, ou un <strong>repli silencieux</strong></li>
+<li>Plusieurs serveurs → <strong>plusieurs fichiers</strong> à garder identiques</li>
+</ul>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="19" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+<h1 id="et-si-je-veux-cibler-le-groupe-pilote">Et si je veux cibler le groupe pilote ?</h1>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-yaml"><span class="hljs-comment"># /etc/app/flags.yaml</span>
+<span class="hljs-attr">nouvel_ecran_recherche:</span>
+  <span class="hljs-attr">groupes:</span> [<span class="hljs-string">support</span>]
+</code></pre>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-php"><span class="hljs-variable">$groupes</span> = <span class="hljs-variable">$flags</span>[<span class="hljs-string">&#x27;nouvel_ecran_recherche&#x27;</span>][<span class="hljs-string">&#x27;groupes&#x27;</span>] ?? [];
+<span class="hljs-variable">$nouvelEcran</span> = <span class="hljs-title function_ invoke__">in_array</span>(<span class="hljs-variable">$utilisateur</span>-&gt;<span class="hljs-title function_ invoke__">groupe</span>(), <span class="hljs-variable">$groupes</span>, <span class="hljs-literal">true</span>);
+</code></pre>
+<blockquote>
+<p>Ça marche. Mais <strong>chaque nouvelle forme de règle</strong>, c'est du PHP à modifier et à redéployer.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="20" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+<h1 id="%C3%A9tape-3--openfeature--go-feature-flag">Étape 3 — OpenFeature + GO Feature Flag</h1>
+<p><strong>Code PHP</strong> → <strong>SDK OpenFeature</strong> → <strong>Provider</strong> → <strong>GO Feature Flag</strong> → règles</p>
+<table>
+<thead>
+<tr>
+<th>Brique</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OpenFeature</strong></td>
+<td>Un <strong>standard</strong> (CNCF) : la même API dans tous les langages pour demander la valeur d'un flag</td>
+</tr>
+<tr>
+<td><strong>GO Feature Flag</strong></td>
+<td>Le <strong>moteur</strong> : il évalue les règles, rechargées à chaud</td>
+</tr>
+<tr>
+<td><strong>Provider</strong></td>
+<td>L'<strong>adaptateur</strong> entre les deux : changer de moteur = changer de provider</td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-class="dense" data-theme="orange-dark" data-lang="fr" lang="fr" class="dense" data-marpit-pagination="21" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--class:dense;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+
+<h1 id="ce-que-%C3%A7a-apporte-de-plus">Ce que ça apporte de plus</h1>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Fichier + <code>if</code> PHP</th>
+<th>OpenFeature + GO Feature Flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ajouter un groupe</td>
+<td>Modifier le fichier</td>
+<td>Modifier la règle</td>
+</tr>
+<tr>
+<td>Passer à 10 % des utilisateurs</td>
+<td><strong>Modifier le PHP</strong>, redéployer</td>
+<td>Modifier la règle</td>
+</tr>
+<tr>
+<td>Le même flag dans un autre service</td>
+<td>Réécrire la logique</td>
+<td>La même règle, le SDK du langage</td>
+</tr>
+<tr>
+<td>Le moteur ne répond pas</td>
+<td>À prévoir soi-même</td>
+<td>Valeur de repli <strong>à chaque appel</strong></td>
+</tr>
+<tr>
+<td>Changer d'outil plus tard</td>
+<td>Tout réécrire</td>
+<td>Changer de provider</td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="22" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="22" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+<h1 id="le-ciblage-en-pratique">Le ciblage en pratique</h1>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-yaml"><span class="hljs-comment"># flags.goff.yaml — la règle, lue par GO Feature Flag</span>
+<span class="hljs-attr">nouvel_ecran_recherche:</span>
+  <span class="hljs-attr">variations:</span>
+    <span class="hljs-attr">nouveau:</span> <span class="hljs-literal">true</span>
+    <span class="hljs-attr">habituel:</span> <span class="hljs-literal">false</span>
+  <span class="hljs-attr">targeting:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">query:</span> <span class="hljs-string">&#x27;groupe eq &quot;support&quot;&#x27;</span>
+      <span class="hljs-attr">variation:</span> <span class="hljs-string">nouveau</span>
+  <span class="hljs-attr">defaultRule:</span>
+    <span class="hljs-attr">percentage:</span>
+      <span class="hljs-attr">nouveau:</span> <span class="hljs-number">10</span>
+      <span class="hljs-attr">habituel:</span> <span class="hljs-number">90</span>
+</code></pre>
+<blockquote>
+<p>Le code envoie le <strong>contexte</strong>, la règle <strong>décide</strong>. Aucun <code>if</code> sur le groupe dans le PHP.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="23" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 3 · Trois façons de piloter un flag" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="23" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 3 · Trois façons de piloter un flag;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 3 · Trois façons de piloter un flag</header>
+<h1 id="le-repli-fallback">Le repli (fallback)</h1>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-php"><span class="hljs-variable">$details</span> = <span class="hljs-variable">$client</span>-&gt;<span class="hljs-title function_ invoke__">getBooleanDetails</span>(<span class="hljs-string">&#x27;nouvel_ecran_recherche&#x27;</span>, <span class="hljs-literal">false</span>, <span class="hljs-variable">$contexte</span>);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>L'utilisateur voit</th>
+<th>Ce que je dois savoir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kill switch</strong> : le moteur répond <code>false</code></td>
+<td>L'écran habituel</td>
+<td>Rien d'anormal : c'est voulu</td>
+</tr>
+<tr>
+<td><strong>Repli</strong> : le moteur ne répond pas</td>
+<td>L'écran habituel</td>
+<td>Le moteur est <strong>en panne</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Le moteur de flags ne doit <strong>jamais casser l'application</strong>, et on doit <strong>voir</strong> qu'on est en mode dégradé.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="24" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="24" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 4 · Démo;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 4 · Démo</header>
+
+<h1 id="lapplication-dispatch">L'application Dispatch</h1>
+<ul>
+<li>Une file d'<strong>interventions terrain</strong> : coupures, équipements en alerte…</li>
+<li>Chaque intervention a une <strong>criticité</strong> et parfois une <strong>échéance</strong></li>
+<li><strong>Symfony + API Platform</strong>, front <strong>Vue</strong>, le tout sous <strong>Docker Compose</strong></li>
+</ul>
+<p><img src="diagrams/04-architecture.svg" alt="" style="width:1100px;" /></p>
+<blockquote>
+<p>Le navigateur ne lit jamais le flag : <strong>c'est l'API qui décide</strong>.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="25" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="25" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 4 · Démo;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 4 · Démo</header>
+<h1 id="ce-quon-va-comparer">Ce qu'on va comparer</h1>
+<table>
+<thead>
+<tr>
+<th>Flag <code>smart_dispatch</code></th>
+<th>Règle de tri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>false</code></td>
+<td><strong>Ordre d'arrivée</strong> : la plus ancienne demande d'abord · <em>aujourd'hui</em></td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td><strong>Criticité, puis échéance</strong> : les urgences d'abord · <em>nouveauté</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Standard</strong> — les opérateurs · <strong>QA</strong> — l'équipe qui teste</p>
+<blockquote>
+<p>À regarder à l'écran : <strong>Règle appliquée</strong> et <strong>Source de la décision</strong>.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="26" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-class="dense" data-theme="orange-dark" data-lang="fr" lang="fr" class="dense" data-marpit-pagination="26" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 4 · Démo;--class:dense;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 4 · Démo</header>
+
+<h1 id="le-d%C3%A9roul%C3%A9">Le déroulé</h1>
+<table>
+<thead>
+<tr>
+<th>Temps</th>
+<th>Ce qu'on regarde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00</td>
+<td><strong>Legacy</strong> — la même file pour les deux profils</td>
+</tr>
+<tr>
+<td>1:00</td>
+<td>Modifier la config, puis reconstruire l'API</td>
+</tr>
+<tr>
+<td>2:30</td>
+<td><strong>Legacy ++</strong> — changer le fichier à chaud</td>
+</tr>
+<tr>
+<td>3:30</td>
+<td><strong>OpenFeature</strong> — comparer les profils sur le même déploiement</td>
+</tr>
+<tr>
+<td>5:30</td>
+<td>Examiner une intervention et sa réponse API</td>
+</tr>
+<tr>
+<td>6:30</td>
+<td>Couper le flag, arrêter le moteur, puis le relancer</td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="27" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="27" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 4 · Démo;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 4 · Démo</header>
+<h1 id="1--la-bascule-globale">1 · La bascule globale</h1>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Le changement devient visible…</th>
+<th>Pour qui ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Legacy</td>
+<td>après reconstruction et redéploiement</td>
+<td>Standard <strong>et</strong> QA</td>
+</tr>
+<tr>
+<td>Legacy ++</td>
+<td>dès la prochaine requête</td>
+<td>Standard <strong>et</strong> QA</td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="28" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 4 · Démo;--theme:orange-dark;--lang:fr;--marpit-advanced-background-split:42%;" data-marpit-pagination-total="34" data-marpit-advanced-background="background" data-marpit-advanced-background-split="right"><div data-marpit-advanced-background-container="true" data-marpit-advanced-background-direction="horizontal"><figure style="background-image:url(&quot;diagrams/09-targeting.svg&quot;);background-size:88%;"></figure></div></section></foreignObject><foreignObject width="58%" height="720"><section id="28" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="28" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 4 · Démo;--theme:orange-dark;--lang:fr;--marpit-advanced-background-split:42%;" data-marpit-pagination-total="34" data-marpit-advanced-background="content" data-marpit-advanced-background-split="right">
+<header>Partie 4 · Démo</header>
+<h1 id="2--une-r%C3%A8gle-deux-profils">2 · Une règle, deux profils</h1>
+
+<p><strong>Standard</strong> garde l'ordre d'arrivée.<br />
+<strong>QA</strong> voit le nouveau tri.</p>
+<blockquote>
+<p>Même déploiement, même source : <strong>GO Feature Flag</strong>.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject><foreignObject width="1280" height="720" data-marpit-advanced-background="pseudo"><section data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="28" style="" data-marpit-pagination-total="34" data-marpit-advanced-background="pseudo" data-marpit-advanced-background-split="right"></section></foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="29" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="29" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 4 · Démo;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 4 · Démo</header>
+<h1 id="3--ce-que-la-qa-a-trouv%C3%A9">3 · Ce que la QA a trouvé</h1>
+<p><strong>INT-1071</strong> — criticité <strong>critique</strong>, échéance <strong>non renseignée</strong></p>
+<table>
+<thead>
+<tr>
+<th>Standard · ordre d'arrivée</th>
+<th>QA · nouveau tri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1re</strong> de la file</td>
+<td><strong>Dernière</strong> de la file</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Le nouveau tri place les interventions sans échéance <strong>après toutes les autres</strong>.</p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="30" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 4 · Démo" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="30" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 4 · Démo;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 4 · Démo</header>
+<h1 id="4--couper-puis-perdre-le-moteur">4 · Couper, puis perdre le moteur</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Standard et QA</th>
+<th>Source affichée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Je coupe le flag</td>
+<td>Ordre d'arrivée</td>
+<td>GO Feature Flag</td>
+</tr>
+<tr>
+<td>J'arrête le moteur</td>
+<td>Ordre d'arrivée</td>
+<td><strong>Valeur de repli</strong></td>
+</tr>
+<tr>
+<td>Je relance le moteur</td>
+<td>Ordre d'arrivée</td>
+<td>GO Feature Flag</td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="31" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 5 · Bilan" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="31" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 5 · Bilan;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 5 · Bilan</header>
+
+<h1 id="comparatif">Comparatif</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Legacy</th>
+<th>Legacy ++</th>
+<th>OpenFeature + GOFF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changer la valeur</td>
+<td>Rebuild + redéploiement</td>
+<td>Modifier un fichier</td>
+<td>Modifier une règle</td>
+</tr>
+<tr>
+<td>Délai</td>
+<td>Le temps d'un déploiement</td>
+<td>Prochaine requête</td>
+<td>~1 seconde</td>
+</tr>
+<tr>
+<td>Ciblage</td>
+<td>Non</td>
+<td>À coder soi-même</td>
+<td><strong>Oui</strong>, dans la règle</td>
+</tr>
+<tr>
+<td>Repli</td>
+<td>—</td>
+<td>À coder soi-même</td>
+<td><strong>Prévu à chaque appel</strong></td>
+</tr>
+<tr>
+<td>Standard multi-langage</td>
+<td>Non</td>
+<td>Non</td>
+<td><strong>Oui</strong></td>
+</tr>
+</tbody>
+</table>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="32" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 5 · Bilan" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="32" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 5 · Bilan;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 5 · Bilan</header>
+<h1 id="les-bonnes-pratiques-%C3%A0-retenir">Les bonnes pratiques à retenir</h1>
+<ul>
+<li><strong>Nommer</strong> ce qui se passe quand c'est vrai : <code>nouvel_ecran_recherche</code>, pas <code>flag_v2</code></li>
+<li><strong>Un seul point d'entrée</strong> pour lire les flags dans le code</li>
+<li><strong>Le ciblage dans la règle</strong>, pas de <code>if ($groupe === 'support')</code> dispersés</li>
+<li><strong>Le back décide</strong>, le front affiche</li>
+<li><strong>Couper le moteur au moins une fois</strong> avant la prod, pour voir le repli</li>
+</ul>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="33" data-paginate="true" data-footer="Feature flags · Yassine" data-header="Partie 5 · Bilan" data-theme="orange-dark" data-lang="fr" lang="fr" data-marpit-pagination="33" style="--paginate:true;--footer:Feature flags · Yassine;--header:Partie 5 · Bilan;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<header>Partie 5 · Bilan</header>
+<h1 id="ce-quon-peut-reprendre-chez-nous">Ce qu'on peut reprendre chez nous</h1>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Ce qui suffit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pouvoir couper le nouvel écran de recherche pour tout le monde</td>
+<td>Un <strong>flag global</strong></td>
+</tr>
+<tr>
+<td>Le montrer à l'équipe support pendant que les autres gardent l'habituel</td>
+<td>Un <strong>flag ciblé</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Dès qu'on ajoute un flag temporaire, on prévoit aussi quand le retirer.</strong></p>
+</blockquote>
+<footer>Feature flags · Yassine</footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="34" data-paginate="true" data-class="lead" data-theme="orange-dark" data-lang="fr" lang="fr" class="lead" data-marpit-pagination="34" style="--paginate:true;--class:lead;--theme:orange-dark;--lang:fr;" data-marpit-pagination-total="34">
+<h1 id="questions">Questions</h1>
+<p>Merci.</p>
+<p><em><a href="https://openfeature.dev">openfeature.dev</a> · <a href="https://gofeatureflag.org">gofeatureflag.org</a></em></p>
+</section>
+<script>!function(){"use strict";const t={h1:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"1"},style:"display: block; font-size: 2em; margin-block-start: 0.67em; margin-block-end: 0.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h2:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"2"},style:"display: block; font-size: 1.5em; margin-block-start: 0.83em; margin-block-end: 0.83em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h3:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"3"},style:"display: block; font-size: 1.17em; margin-block-start: 1em; margin-block-end: 1em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h4:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"4"},style:"display: block; margin-block-start: 1.33em; margin-block-end: 1.33em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h5:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"5"},style:"display: block; font-size: 0.83em; margin-block-start: 1.67em; margin-block-end: 1.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h6:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"6"},style:"display: block; font-size: 0.67em; margin-block-start: 2.33em; margin-block-end: 2.33em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},span:{proto:()=>HTMLSpanElement},pre:{proto:()=>HTMLElement,style:"display: block; font-family: monospace; white-space: pre; margin: 1em 0; --marp-auto-scaling-white-space: pre;"}},e="data-marp-auto-scaling-wrapper",i="data-marp-auto-scaling-svg",n="data-marp-auto-scaling-container";class s extends HTMLElement{container;containerSize;containerObserver;svg;svgComputedStyle;svgPreserveAspectRatio="xMinYMid meet";wrapper;wrapperSize;wrapperObserver;constructor(){super();const t=t=>([e])=>{const{width:i,height:n}=e.contentRect;this[t]={width:i,height:n},this.updateSVGRect()};this.attachShadow({mode:"open"}),this.containerObserver=new ResizeObserver(t("containerSize")),this.wrapperObserver=new ResizeObserver((...e)=>{t("wrapperSize")(...e),this.flushSvgDisplay()})}static get observedAttributes(){return["data-downscale-only"]}connectedCallback(){this.shadowRoot.innerHTML=`\n<style>\n  svg[${i}] { display: block; width: 100%; height: auto; vertical-align: top; }\n  span[${n}] { display: table; white-space: var(--marp-auto-scaling-white-space, nowrap); width: max-content; }\n</style>\n<div ${e}>\n  <svg part="svg" ${i}>\n    <foreignObject><span ${n}><slot></slot></span></foreignObject>\n  </svg>\n</div>\n    `.split(/\n\s*/).join(""),this.wrapper=this.shadowRoot.querySelector(`div[${e}]`)??void 0;const t=this.svg;this.svg=this.wrapper?.querySelector(`svg[${i}]`)??void 0,this.svg!==t&&(this.svgComputedStyle=this.svg?window.getComputedStyle(this.svg):void 0),this.container=this.svg?.querySelector(`span[${n}]`)??void 0,this.observe()}disconnectedCallback(){this.svg=void 0,this.svgComputedStyle=void 0,this.wrapper=void 0,this.container=void 0,this.observe()}attributeChangedCallback(){this.observe()}flushSvgDisplay(){const{svg:t}=this;t&&(t.style.display="inline",requestAnimationFrame(()=>{t.style.display=""}))}observe(){this.containerObserver.disconnect(),this.wrapperObserver.disconnect(),this.wrapper&&this.wrapperObserver.observe(this.wrapper),this.container&&this.containerObserver.observe(this.container),this.svgComputedStyle&&this.observeSVGStyle(this.svgComputedStyle)}observeSVGStyle(t){const e=()=>{const i=(()=>{const e=t.getPropertyValue("--preserve-aspect-ratio");if(e)return e.trim();return`x${(({textAlign:t,direction:e})=>{if(t.endsWith("left"))return"Min";if(t.endsWith("right"))return"Max";if("start"===t||"end"===t){let i="rtl"===e;return"end"===t&&(i=!i),i?"Max":"Min"}return"Mid"})(t)}YMid meet`})();i!==this.svgPreserveAspectRatio&&(this.svgPreserveAspectRatio=i,this.updateSVGRect()),t===this.svgComputedStyle&&requestAnimationFrame(e)};e()}updateSVGRect(){let t=Math.ceil(this.containerSize?.width??0);const e=Math.ceil(this.containerSize?.height??0);void 0!==this.dataset.downscaleOnly&&(t=Math.max(t,this.wrapperSize?.width??0));const i=this.svg?.querySelector(":scope > foreignObject");if(i?.setAttribute("width",`${t}`),i?.setAttribute("height",`${e}`),this.svg&&(this.svg.setAttribute("viewBox",`0 0 ${t} ${e}`),this.svg.setAttribute("preserveAspectRatio",this.svgPreserveAspectRatio),this.svg.style.height=t<=0||e<=0?"0":""),this.container){const t=this.svgPreserveAspectRatio.toLowerCase();this.container.style.marginLeft=t.startsWith("xmid")||t.startsWith("xmax")?"auto":"0",this.container.style.marginRight=t.startsWith("xmi")?"auto":"0"}}}const r=(t,{attrs:e={},style:i})=>class extends t{constructor(...t){super(...t);for(const[t,i]of Object.entries(e))this.hasAttribute(t)||this.setAttribute(t,i);this._shadow()}static get observedAttributes(){return["data-auto-scaling"]}connectedCallback(){this._update()}attributeChangedCallback(){this._update()}_shadow(){if(!this.shadowRoot)try{this.attachShadow({mode:"open"})}catch(t){if(!(t instanceof Error&&"NotSupportedError"===t.name))throw t}return this.shadowRoot}_update(){const t=this._shadow();if(t){const e=i?`<style>:host { ${i} }</style>`:"";let n="<slot></slot>";const{autoScaling:s}=this.dataset;if(void 0!==s){n=`<marp-auto-scaling exportparts="svg:auto-scaling" ${"downscale-only"===s?"data-downscale-only":""}>${n}</marp-auto-scaling>`}t.innerHTML=e+n}}};let o;const a=()=>o??(o=!!document.createElement("div",{is:"marp-auto-scaling"}).outerHTML.startsWith("<div is"),o),l=Symbol();let c;const d="marpitSVGPolyfill:setZoomFactor,",h=Symbol(),g=Symbol();const p=()=>{const t="Apple Computer, Inc."===navigator.vendor,e=t?[v]:[],i={then:e=>(t?(async()=>{if(void 0===c){const t=document.createElement("canvas");t.width=10,t.height=10;const e=t.getContext("2d"),i=new Image(10,10),n=new Promise(t=>{i.addEventListener("load",()=>t())});i.crossOrigin="anonymous",i.src="data:image/svg+xml;charset=utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2210%22%20viewBox%3D%220%200%201%201%22%3E%3CforeignObject%20width%3D%221%22%20height%3D%221%22%20requiredExtensions%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxhtml%22%3E%3Cdiv%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxhtml%22%20style%3D%22width%3A%201px%3B%20height%3A%201px%3B%20background%3A%20red%3B%20position%3A%20relative%22%3E%3C%2Fdiv%3E%3C%2FforeignObject%3E%3C%2Fsvg%3E",await n,e.drawImage(i,0,0),c=e.getImageData(5,5,1,1).data[3]<128}return c})().then(t=>{null==e||e(t?[v]:[])}):null==e||e([]),i)};return Object.assign(e,i)};let m,u;function v(t){const e="object"==typeof t&&t.target||document,i="object"==typeof t?t.zoom:t;window[g]||(Object.defineProperty(window,g,{configurable:!0,value:!0}),document.body.style.zoom=1.0001,document.body.offsetHeight,document.body.style.zoom=1,window.addEventListener("message",({data:t,origin:e})=>{if(e===window.origin)try{if(t&&"string"==typeof t&&t.startsWith(d)){const[,e]=t.split(","),i=Number.parseFloat(e);Number.isNaN(i)||(u=i)}}catch(t){console.error(t)}}));let n=!1;Array.from(e.querySelectorAll("svg[data-marpit-svg]"),t=>{var e,s,r,o;t.style.transform||(t.style.transform="translateZ(0)");const a=i||u||t.currentScale||1;m!==a&&(m=a,n=a);const l=t.getBoundingClientRect(),{length:c}=t.children;for(let i=0;i<c;i+=1){const n=t.children[i];if(n.getScreenCTM){const t=n.getScreenCTM();if(t){const i=null!==(s=null===(e=n.x)||void 0===e?void 0:e.baseVal.value)&&void 0!==s?s:0,c=null!==(o=null===(r=n.y)||void 0===r?void 0:r.baseVal.value)&&void 0!==o?o:0,d=n.children.length;for(let e=0;e<d;e+=1){const s=n.children[e];if("SECTION"===s.tagName){const{style:e}=s;e.transformOrigin||(e.transformOrigin=`${-i}px ${-c}px`),e.transform=`scale(${a}) matrix(${t.a}, ${t.b}, ${t.c}, ${t.d}, ${t.e-l.left}, ${t.f-l.top}) translateZ(0.0001px)`;break}}}}}}),!1!==n&&Array.from(e.querySelectorAll("iframe"),({contentWindow:t})=>{null==t||t.postMessage(`${d}${n}`,"null"===window.origin?"*":window.origin)})}function w({once:t=!1,target:e=document}={}){const i=function(t=document){if(t[h])return t[h];let e=!0;const i=()=>{e=!1,delete t[h]};Object.defineProperty(t,h,{configurable:!0,value:i});let n=[],s=!1;(async()=>{try{n=await p()}finally{s=!0}})();const r=()=>{for(const e of n)e({target:t});s&&0===n.length||e&&window.requestAnimationFrame(r)};return r(),i}(e);return t?(i(),()=>{}):i}m=1,u=void 0;const b=Symbol(),y=(e=document)=>{if("undefined"==typeof window)throw new Error("Marp Core's browser script is valid only in browser context.");if(((e=document)=>{const i=window[l];i||customElements.define("marp-auto-scaling",s);for(const n of Object.keys(t)){const s=`marp-${n}`,o=t[n].proto();a()&&o!==HTMLElement?i||customElements.define(s,r(o,{style:t[n].style}),{extends:n}):(i||customElements.define(s,r(HTMLElement,t[n])),e.querySelectorAll(`${n}[is="${s}"]`).forEach(t=>{t.outerHTML=t.outerHTML.replace(new RegExp(`^<${n}`,"i"),`<${s}`).replace(new RegExp(`</${n}>$`,"i"),`</${s}>`)}))}window[l]=!0})(e),e[b])return e[b];const i=w({target:e}),n=()=>{i(),delete e[b]},o=Object.assign(n,{cleanup:n,update:()=>y(e)});return Object.defineProperty(e,b,{configurable:!0,value:o}),o},f=document.currentScript;y(f?f.getRootNode():document)}();
+</script></foreignObject></svg></div><div class="bespoke-marp-note" data-index="0" tabindex="0"><p>Bonjour à tous, et merci d'être là.
+
+Je vais commencer par une situation que vous avez sûrement déjà rencontrée. Le code est prêt et on peut le déployer aujourd'hui. Mais on veut ouvrir la fonctionnalité à un petit groupe jeudi. Comment on sépare ces deux décisions ?
+
+[Pause]
+
+Pour qu'on parle tous de la même chose, je vais prendre un exemple qui va nous suivre pendant toute la présentation : un nouvel écran de recherche. Côté PHP, l'API qui renvoie les résultats est prête. Côté front, que vous soyez sur Vue ou sur React, le nouveau composant est prêt aussi. Il ne manque qu'une chose : décider quand, et pour qui, on l'allume.
+
+On va avancer en cinq temps. D'abord trois situations que vous avez sûrement déjà vécues. Ensuite quelques notions de base, avec des scénarios concrets. Puis trois façons de piloter un flag, de la plus simple à la plus outillée. Je vous montrerai ensuite tout ça en vrai, sur une petite application. Et on terminera par ce qu'on peut réutiliser chez nous.
+
+Et pour commencer, revenons à la question que je viens de poser, et regardons ce qu'on fait aujourd'hui sans aucun outil.</p></div><div class="bespoke-marp-note" data-index="1" tabindex="0"><p>Mardi, l'écran de recherche est terminé, testé, relu. Mais le métier veut l'ouvrir jeudi : il y a une communication à préparer, une équipe à prévenir.
+
+Sans flag, on a deux options, et aucune n'est confortable.
+
+Première option : on garde le code sur une branche jusqu'à jeudi. Pendant ce temps, le reste de l'équipe continue d'avancer sur la branche principale. Jeudi matin, on merge, on règle les conflits en urgence, on relance la CI et on déploie, le jour même où tout le monde attend la nouveauté. Si quelque chose bloque, c'est l'ouverture qui glisse.
+
+Deuxième option : on déploie mardi, et la fonctionnalité est visible par tout le monde dès mardi. Deux jours trop tôt.
+
+Dans les deux cas, c'est notre calendrier de déploiement qui décide du jour de l'ouverture, alors que ça devrait être une décision du métier.
+
+Et il y a un deuxième souci dans la demande : « à un petit groupe ».</p></div><div class="bespoke-marp-note" data-index="2" tabindex="0"><p>Pourquoi un petit groupe ? Parce qu'on sait tous que la recette ne ressemble jamais tout à fait à la production. Les données sont plus propres, les volumes plus petits, et surtout, ce ne sont pas les vrais utilisateurs qui testent.
+
+Ce qu'on voudrait, c'est que quelques collègues volontaires essaient le nouvel écran, avec leurs vraies recherches, pendant quelques jours. On recueille leurs retours, on corrige, et seulement ensuite on ouvre à tout le monde.
+
+Sauf qu'en production, sans flag, il n'y a qu'une seule version de l'application. Soit le nouvel écran est déployé, et tout le monde le voit. Soit il ne l'est pas, et personne ne le voit. Il n'y a pas d'entre-deux.
+
+Alors, faute de mieux, on fait ce qu'on fait souvent : on livre à tout le monde, et on croise les doigts. C'est là qu'arrive la troisième situation.</p></div><div class="bespoke-marp-note" data-index="3" tabindex="0"><p>Imaginez. On a livré le nouvel écran de recherche à tout le monde, mardi soir. Tout était passé : les tests, la revue, la recette. Mercredi matin, un premier message arrive au support : pour certains clients, la recherche ne renvoie plus rien.
+
+Que se passe-t-il à ce moment-là ? Quelqu'un cherche la cause, écrit un correctif, ouvre une merge request. Il faut une revue, la CI doit passer, puis on redéploie. Dans le meilleur des cas, ça prend une heure. Souvent, c'est une demi-journée.
+
+Et pendant tout ce temps, ce sont les utilisateurs qui subissent le bug.
+
+On peut aussi se dire : « on fait un rollback ». Sauf qu'un rollback, c'est aussi un déploiement. Et il retire tout ce qu'on a livré mardi, pas seulement l'écran de recherche : les autres corrections de la release repartent avec.
+
+Alors, si on pouvait simplement éteindre le nouvel écran, remettre l'ancien, et ne pas toucher au reste ?
+
+[Pause]
+
+Ces trois situations ont un point commun, et c'est exactement ce que règle un feature flag.</p></div><div class="bespoke-marp-note" data-index="4" tabindex="0"><p>Le point commun, c'est que sans flag, mettre le code en production et le montrer aux utilisateurs, c'est le même geste. Pour ouvrir jeudi, il faut déployer jeudi. Pour cibler un groupe, il faudrait deux productions. Et pour revenir en arrière, il faut redéployer.
+
+Pour expliquer la solution, j'aime bien l'image de l'aiguillage de train. Dans une gare, les deux voies existent déjà. Quand un train arrive, personne ne pose de nouveaux rails : l'aiguilleur bouge un levier, et le train part à gauche ou à droite.
+
+Un feature flag, c'est ce levier. Dans notre cas, les deux voies, ce sont l'ancien et le nouvel écran de recherche. Les deux sont dans le code livré. Et le flag, c'est une valeur que le code consulte au moment où quelqu'un ouvre la recherche : true, on affiche le nouvel écran ; false, on garde l'habituel.
+
+Le point important, c'est qui tient le levier. Ce n'est pas un développeur qui modifie le code et qui redéploie. C'est une configuration, qu'on peut changer à part.
+
+Reprenons nos trois situations. Mardi, je déploie le code avec le levier sur l'ancienne voie, et jeudi je le bascule. Pour le petit groupe, il me faudra un levier qui tienne compte de la personne : on verra comment. Et mercredi matin, je remets le levier sur l'ancienne voie ; le correctif, je le fais ensuite, au calme.
+
+Ça a l'air tout simple, mais ça change quelque chose d'assez profond dans notre façon de livrer. C'est ce qu'on va voir maintenant, avec quelques notions de base.</p></div><div class="bespoke-marp-note" data-index="5" tabindex="0"><p>Aujourd'hui, pour la plupart d'entre nous, déployer et activer, c'est la même chose. Le code arrive en production, et au même instant tous les utilisateurs voient la nouveauté. C'est le haut du schéma.
+
+Avec un flag, on sépare ces deux gestes. Déployer, c'est un geste technique : on met le code en production, mais il reste éteint. Activer, c'est une décision produit : on rend la fonctionnalité visible. Et on peut l'activer en plusieurs fois : d'abord pour la QA, puis pour une équipe pilote, puis pour tout le monde. C'est le bas du schéma.
+
+Concrètement, ça veut dire qu'on peut déployer un mardi à quatorze heures, quand toute l'équipe est là pour surveiller, et activer le jeudi pour le groupe pilote, sans repasser par la CI.
+
+S'il n'y a qu'une idée à retenir de cette présentation, c'est celle-là : déployer n'est pas activer.
+
+Maintenant, à quoi ça sert concrètement ? Je vous propose quatre scénarios, toujours avec notre écran de recherche. Le premier, vous le connaissez déjà.</p></div><div class="bespoke-marp-note" data-index="6" tabindex="0"><p>C'est notre mercredi matin. Sans flag, la seule sortie, c'est un déploiement : soit le correctif, soit le rollback.
+
+Avec un flag, la première action n'est plus d'écrire du code, c'est de couper. On passe le flag à false, et dès la requête suivante, les utilisateurs retrouvent l'ancien écran. Le nouveau code est toujours là, mais plus personne ne passe par lui. C'est ce qu'on appelle un kill switch, un interrupteur d'urgence.
+
+L'intérêt, c'est que l'urgence disparaît. Le correctif suit le circuit normal : revue, tests, déploiement. Personne ne pousse un hotfix à la va-vite à neuf heures du matin.
+
+Il y a quand même une condition : l'ancien écran doit toujours fonctionner. Si on ne l'a plus testé depuis trois mois, le kill switch risque de nous ramener sur un autre bug. On en reparlera dans les coûts.
+
+Le kill switch, c'est réagir quand le problème est déjà là. Le deuxième scénario, c'est éviter qu'il touche tout le monde d'un coup.</p></div><div class="bespoke-marp-note" data-index="7" tabindex="0"><p>Même avec de bons tests, la production nous réserve toujours des surprises : des données qu'on n'avait pas en recette, une charge qu'on n'avait pas simulée, un navigateur un peu exotique.
+
+Alors on ouvre par paliers. Lundi, dix pour cent des utilisateurs voient le nouvel écran. On regarde les erreurs, les temps de réponse, les retours du support. Si tout va bien, on passe à cinquante pour cent mercredi, puis à tout le monde vendredi. Et si quelque chose cloche à dix pour cent, on redescend à zéro : on n'a touché qu'une personne sur dix.
+
+Un détail qui compte : un même utilisateur doit voir le même écran d'une visite à l'autre. On ne tire pas au sort à chaque requête, sinon quelqu'un verrait l'écran changer à chaque fois qu'il recharge la page. Les outils de flags gèrent ça en se basant sur l'identifiant de l'utilisateur.
+
+Ici, on choisit les gens au hasard. Mais parfois, on veut justement choisir qui.</p></div><div class="bespoke-marp-note" data-index="8" tabindex="0"><p>Revenons à notre jeudi. On a quelques collègues, disons l'équipe support, qui ont accepté de tester le nouvel écran. Ce qu'ils vont nous apporter, aucune recette ne peut le remplacer : ils vont chercher de vrais clients, avec de vraies données, dans leur vrai quotidien.
+
+Avec un flag, ce groupe voit le nouvel écran, et tout le monde à côté garde l'habituel. Si l'équipe support tombe sur un souci, il ne concerne qu'elle, et elle sait qu'elle est en test.
+
+On peut faire pareil avec la QA : elle teste directement en production, sur le même déploiement que tout le monde. Fini le « ça marchait en recette ».
+
+La différence avec le scénario précédent, c'est qu'on ne prend plus un pourcentage au hasard : on choisit des personnes. Il faut donc que le code sache qui fait la demande. On y reviendra, c'est ce qu'on appellera le contexte.
+
+Dernier scénario : quand on ne sait tout simplement pas lequel des deux écrans est le meilleur.</p></div><div class="bespoke-marp-note" data-index="9" tabindex="0"><p>Parfois, on n'est pas sûr. Le nouvel écran est plus joli, d'accord, mais est-ce que les gens trouvent plus vite ce qu'ils cherchent ? Plutôt que d'en débattre en réunion, on peut mesurer.
+
+On répartit les utilisateurs en deux groupes, au hasard mais de façon stable. Le groupe A garde l'écran habituel, le groupe B voit le nouveau. Et on compare un indicateur qu'on a choisi avant de commencer : par exemple, la part des recherches qui se terminent par un clic sur un résultat.
+
+J'insiste sur le « avant ». Si on choisit l'indicateur après avoir regardé les chiffres, on trouvera toujours quelque chose qui donne raison au nouvel écran. Et sans mesure du tout, ce n'est pas un test A/B : c'est juste deux versions en production.
+
+Le flag s'occupe de la répartition. La mesure, c'est à nous de la prévoir.
+
+Ces quatre scénarios, je vous les ai mis côte à côte.</p></div><div class="bespoke-marp-note" data-index="10" tabindex="0"><p>Si je résume : le kill switch, c'est pour réagir vite. L'activation progressive, pour limiter la casse. Le groupe pilote, pour avoir de vrais retours sans tout exposer. Et le test A/B, pour trancher avec des chiffres.
+
+Vous voyez que ce sont quatre besoins différents, mais un seul mécanisme : une valeur, consultée par le code, et qu'on change en dehors du code. C'est pour ça que les feature flags sont devenus aussi courants.
+
+Et il y a un bénéfice commun à tous ces usages : on retrouve de la sérénité sur les mises en production. Livrer devient moins risqué, parce qu'on sait qu'on peut revenir en arrière en quelques secondes.
+
+Mais ce n'est pas gratuit. Avant de vous montrer comment on les met en place, je préfère être honnête sur ce que ça coûte.</p></div><div class="bespoke-marp-note" data-index="11" tabindex="0"><p>Premier coût : tant que le flag existe, on a deux écrans de recherche dans le code. Les deux doivent marcher, donc les deux doivent être testés. Sinon, le jour où on coupe le flag, on retombe sur un ancien écran cassé. En pratique, nos tests doivent tourner avec le flag activé, et avec le flag désactivé.
+
+Deuxième coût, et c'est le plus sournois : les flags oubliés. Un flag temporaire qui reste deux ans, c'est un if de plus que personne n'ose toucher. Quand on en a dix, on ne sait plus quelles combinaisons existent vraiment en production. La parade est simple : chaque flag temporaire a un responsable et une date de retrait, dès sa création.
+
+Troisième coût, qui arrive dès que la décision dépend d'un service externe : ce service peut tomber. Il faut donc prévoir ce que fait l'application dans ce cas : c'est la valeur de repli. Et il faut que ce repli se voie. Sinon, on croit que le pilote tourne alors que personne ne voit le nouvel écran. Vous verrez ça en vrai pendant la démo.
+
+Ces coûts existent dès le premier flag, et ils grossissent si on laisse les flags s'accumuler.
+
+Avant de passer à la technique, il nous manque juste quelques mots pour parler de tout ça précisément.</p></div><div class="bespoke-marp-note" data-index="12" tabindex="0"><p>Cinq mots, et vous pourrez suivre tout le reste.
+
+Le flag, c'est le nom de l'interrupteur. Chez nous : nouvel_ecran_recherche. Un nom qui dit ce qui se passe quand il vaut true.
+
+Les variations, ce sont les valeurs possibles. Ici, c'est un booléen, donc deux variations : nouveau ou habituel. On peut aussi avoir des flags qui renvoient du texte ou un nombre, mais on va rester sur un booléen.
+
+La valeur de repli, c'est ce qu'on utilise quand on n'arrive pas à décider. Pour nous, false, donc l'écran habituel : le comportement le plus sûr.
+
+Le contexte, c'est ce qu'on sait de la personne qui fait la demande : son identifiant, son groupe, son pays…
+
+Et le ciblage, c'est la règle qui relie un contexte à une variation : « si l'utilisateur fait partie du groupe pilote, il voit le nouvel écran ».
+
+Les trois premiers mots suffisent pour un flag simple. Le contexte et le ciblage n'arriveront qu'à la dernière étape de ce qui suit.
+
+[Pause]
+
+On a vu à quoi servent les flags et ce qu'ils coûtent. Passons maintenant au comment.</p></div><div class="bespoke-marp-note" data-index="13" tabindex="0"><p>Pour piloter notre flag, je vous propose trois façons de faire, en montant une marche à la fois.
+
+Première marche : le flag est une valeur de configuration, compilée avec l'application. Je l'appelle « Legacy », parce que c'est souvent comme ça qu'on commence.
+
+Deuxième marche : on sort cette valeur dans un fichier, relu à chaud. Je l'appelle « Legacy plus plus ».
+
+Troisième marche : on confie la décision à un moteur dédié, GO Feature Flag, qu'on interroge à travers un standard, OpenFeature.
+
+Chaque marche règle le problème de la précédente, mais révèle sa propre limite. Et à chaque fois, le code métier, c'est-à-dire nos deux écrans de recherche, ne bouge pas : seule la façon d'obtenir la valeur change.
+
+On commence par la plus simple.</p></div><div class="bespoke-marp-note" data-index="14" tabindex="0"><p>C'est la façon la plus naturelle de démarrer, et beaucoup d'entre vous l'ont sûrement déjà fait. On déclare un paramètre dans la configuration Symfony, à false. Puis, dans services.yaml, on l'injecte dans le service qui en a besoin, ici le contrôleur de recherche. La syntaxe avec les deux signes pourcent, c'est Symfony qui remplace le nom du paramètre par sa valeur.
+
+Le contrôleur reçoit un simple booléen dans son constructeur. Il ne lit jamais le fichier lui-même : c'est Symfony qui lui donne la valeur. Ensuite, il renvoie au front, dans sa réponse JSON, quelque chose comme « nouvelEcran: true », et le composant Vue ou React affiche le bon écran. Le front ne décide rien, il affiche.
+
+C'est simple, c'est versionné avec le code, c'est relu en merge request. Franchement, pour beaucoup de cas, c'est déjà très bien.
+
+Le problème arrive le jour où on veut changer la valeur.</p></div><div class="bespoke-marp-note" data-index="15" tabindex="0"><p>En production, Symfony compile sa configuration une seule fois, au moment du déploiement. Si je change false en true dans le fichier, l'application qui tourne garde l'ancienne valeur. Pour qu'elle prenne la nouvelle, il faut reconstruire et redéployer, exactement comme pour du code.
+
+Et la valeur est la même pour tout le monde : impossible de dire « true pour l'équipe support, false pour les autres ».
+
+Revenez à notre mercredi matin : la recherche plante, je veux couper. Avec cette méthode, je modifie le fichier, je relance la CI, je redéploie. J'ai un peu gagné, parce que c'est un changement d'une ligne, facile à relire. Mais je dépends toujours d'un déploiement.
+
+Ce qu'il faudrait, c'est pouvoir changer la valeur sans toucher à ce qui est livré. C'est la deuxième marche.</p></div><div class="bespoke-marp-note" data-index="16" tabindex="0"><p>Alors, on sort la valeur de la version livrée. Le fichier vit sur le serveur, ou dans un volume monté, et c'est le PHP qui le relit à chaque requête. Symfony ne connaît plus la valeur, seulement le chemin du fichier.
+
+Regardez la deuxième ligne de PHP : si la clé n'existe pas, ou si la valeur n'est pas exactement true, on retombe sur false. C'est déjà une petite valeur de repli.
+
+Résultat : pour changer la valeur, j'édite le fichier, et la requête suivante prend la nouvelle valeur. Pas de build, pas de CI, pas de redéploiement. Mercredi matin, je passe à false, et en quelques secondes tout le monde retrouve l'ancien écran.
+
+C'est un vrai progrès. Mais on n'a pas tout réglé.</p></div><div class="bespoke-marp-note" data-index="17" tabindex="0"><p>Premier point : la valeur est toujours globale. Le fichier dit true ou false, pour tout le monde. Notre jeudi avec l'équipe support, on ne sait toujours pas le faire.
+
+Deuxième point : la traçabilité. Quelqu'un a modifié un fichier sur un serveur. Qui ? À quelle heure ? Pourquoi ? Si ce fichier n'est pas versionné, on n'en sait rien.
+
+Troisième point : si quelqu'un fait une faute de frappe dans le YAML, deux choses peuvent arriver, selon la façon dont on a codé la lecture. Soit le parsing lève une exception, et c'est la recherche qui tombe en erreur. Soit on attrape l'erreur et on revient à false, mais sans que personne ne s'en rende compte : c'est un repli silencieux.
+
+Et enfin, si l'application tourne sur plusieurs serveurs, il faut que le même fichier soit partout, au même moment.
+
+Le premier point est le plus bloquant pour nous. Alors, comment on fait pour n'activer le nouvel écran que pour le groupe pilote ?</p></div><div class="bespoke-marp-note" data-index="18" tabindex="0"><p>Soyons honnêtes : avec un YAML et un if en PHP, on peut tout à fait le faire. On met la liste des groupes dans le fichier, et le PHP vérifie si l'utilisateur en fait partie. Ajouter un groupe, c'est éditer le fichier, sans redéployer. Pour un besoin aussi simple, ça tient.
+
+Le problème arrive avec la demande suivante. Le produit vous dit : « en plus de l'équipe support, on voudrait dix pour cent des autres utilisateurs ». Ou « seulement les utilisateurs d'un pays ». Ou « tout le monde sauf tel client ». À chaque fois, la forme de la règle change, donc le PHP change : nouveau code, nouvelle revue, nouveau déploiement. Et si un autre service a besoin du même flag, il faut réécrire la même logique ailleurs, et espérer qu'elle reste identique.
+
+En fait, flag après flag, on est en train de réécrire un petit moteur de règles maison. Et c'est exactement ce que la troisième marche nous évite.</p></div><div class="bespoke-marp-note" data-index="19" tabindex="0"><p>À la troisième marche, on sépare deux choses : la question, et la règle.
+
+La question, c'est le code qui la pose : « est-ce que j'affiche le nouvel écran pour cette personne ? ». Pour la poser, on utilise OpenFeature. OpenFeature, ce n'est pas un serveur qu'on installe : c'est un standard, porté par la CNCF, la fondation qui héberge aussi Kubernetes. Il définit une API pour demander la valeur d'un flag, et cette API est la même en PHP, en JavaScript, en Go ou en Java.
+
+La règle, elle, vit dans un moteur. Ici, GO Feature Flag, un moteur open source qui lit un fichier de règles et le recharge à chaud. Il tourne à côté de l'application, dans son propre conteneur.
+
+Entre les deux, il y a le provider : l'adaptateur qui traduit l'appel OpenFeature en appel vers GO Feature Flag.
+
+Une image pour s'en souvenir : OpenFeature, c'est la prise électrique standard. GO Feature Flag, c'est une centrale parmi d'autres. Et le provider, c'est le câble. Si demain on veut changer de centrale, on change le câble, pas les appareils.
+
+Concrètement, qu'est-ce que ça nous apporte de plus que le fichier et le if ?</p></div><div class="bespoke-marp-note" data-index="20" tabindex="0"><p>Reprenons les demandes du produit, une par une.
+
+Ajouter un groupe : dans les deux cas, on modifie un fichier. Match nul.
+
+Passer à dix pour cent des utilisateurs : avec notre if, il faut écrire du PHP, avec un calcul qui garantit qu'un même utilisateur tombe toujours du même côté. Avec GO Feature Flag, c'est quelques lignes dans la règle : le moteur sait déjà le faire.
+
+Le même flag ailleurs : si un autre service, en Node par exemple, a besoin de savoir si l'utilisateur voit le nouvel écran, il interroge le même moteur avec le SDK OpenFeature de son langage. La règle n'existe qu'à un seul endroit. Et pour le front, on garde le même principe : l'API renvoie la décision, le composant affiche.
+
+Le moteur qui ne répond pas : avec OpenFeature, la valeur de repli fait partie de chaque appel. On ne peut pas l'oublier.
+
+Et changer d'outil plus tard, c'est changer de provider.
+
+Au fond, le gain principal, c'est que l'équipe peut faire évoluer la règle sans toucher au PHP, et sans le redéployer, tant que le contexte envoyé contient l'information nécessaire. Voyons à quoi ressemble cette règle.</p></div><div class="bespoke-marp-note" data-index="21" tabindex="0"><p>Voici la règle, dans le fichier de GO Feature Flag. On déclare le flag et ses deux variations, nouveau et habituel. Puis le ciblage : si l'attribut groupe du contexte vaut support, on sert nouveau. Pour tous les autres, c'est la règle par défaut. J'en ai profité pour y mettre l'activation progressive : dix pour cent voient le nouvel écran, quatre-vingt-dix pour cent l'habituel.
+
+Côté PHP, le code envoie seulement le contexte : l'identifiant de l'utilisateur, qui sert aussi à garder chaque personne du même côté du pourcentage, et son groupe. Il n'y a aucun if sur le groupe dans le code.
+
+Jeudi, si l'équipe pilote doit s'agrandir, ou si on veut passer de dix à cinquante pour cent, on modifie ce fichier. Le moteur le recharge, et c'est en place en quelques secondes, sans toucher au PHP.
+
+Et le kill switch, dans tout ça ? C'est la même chose : on met tout le monde sur habituel dans la règle. Le moteur répond alors false, et c'est une décision volontaire.
+
+Reste la question que je vous ai posée dans les coûts : que se passe-t-il quand le moteur, lui, ne répond plus ?</p></div><div class="bespoke-marp-note" data-index="22" tabindex="0"><p>Voilà l'appel côté PHP. Le deuxième paramètre, false, c'est la valeur de repli. Si le moteur est arrêté, si le réseau coupe, si la réponse tarde, le SDK ne lève pas d'exception : il renvoie false, et l'utilisateur voit l'écran habituel. L'application continue de fonctionner. Et pour que la recherche n'attende pas le moteur, on met un timeout court sur l'appel, de l'ordre d'une seconde.
+
+Maintenant, regardez le tableau. Sur les deux lignes, l'utilisateur voit exactement la même chose : l'écran habituel. Mais les deux situations n'ont rien à voir. En haut, on a coupé le flag : c'est une décision. En bas, le moteur est tombé : c'est une panne.
+
+C'est pour ça qu'on demande des détails, et pas seulement une valeur : getBooleanDetails nous dit aussi s'il y a eu une erreur. On peut s'en servir pour écrire un log, alimenter une métrique, ou l'afficher. Sinon, on pourrait croire que le pilote tourne alors que personne ne voit le nouvel écran.
+
+[Pause]
+
+Maintenant qu'on a vu comment activer une fonctionnalité, choisir qui la voit et revenir au comportement habituel, je vais vous montrer comment ça se passe sur une petite application que j'ai préparée.</p></div><div class="bespoke-marp-note" data-index="23" tabindex="0"><p>[Avant la séance, hors chrono : flags Legacy et Legacy ++ à false, preset QA en place. Lancer « Dispatch: Préparation — Cmd 1/1 ». Ouvrir Dispatch en Legacy, puis « Ouvrir le profil QA ». Standard à gauche, QA à droite.]
+
+L'application s'appelle Dispatch. C'est une file d'interventions terrain, fictive : des coupures, des équipements en alerte, des contrôles. Chaque intervention a une criticité, critique, haute ou standard, et parfois une échéance.
+
+Techniquement, c'est une stack qu'on connaît bien : du Symfony avec API Platform pour l'API, un front Vue, et tout ça tourne sous Docker Compose. Il y a un troisième conteneur, flags : c'est GO Feature Flag. Il ne servira qu'à la troisième marche.
+
+Comme dans notre exemple, le front ne décide rien. Il demande la file à l'API, et c'est le PHP qui la renvoie déjà triée, avec la source de sa décision. Côté Vue, on se contente d'afficher.
+
+Ici, la nouveauté n'est pas un écran : c'est la façon de trier la file.</p></div><div class="bespoke-marp-note" data-index="24" tabindex="0"><p>Aujourd'hui, les opérateurs traitent les interventions dans l'ordre d'arrivée : la plus ancienne d'abord. La nouveauté, c'est de trier par criticité, puis par échéance : les urgences d'abord. Le flag qui choisit entre les deux s'appelle smart_dispatch.
+
+Et j'ai deux profils. Standard, ce sont les opérateurs : eux doivent garder leur tri habituel. QA, c'est l'équipe qui veut tester le nouveau tri. C'est exactement notre situation de départ, avec un groupe pilote.
+
+Pendant la démo, j'aurai deux fenêtres côte à côte : Standard à gauche, QA à droite. Je vous demande de regarder surtout deux cases, en haut de l'écran : la règle appliquée, et la source de la décision. C'est la source qui vous dira laquelle des trois marches a décidé.
+
+On va rejouer les trois marches, dans l'ordre.</p></div><div class="bespoke-marp-note" data-index="25" tabindex="0"><p>Voilà le programme, environ huit minutes. On commence par le flag compilé, puis le fichier relu à chaud, puis OpenFeature avec GO Feature Flag. Et on finira par le kill switch et le repli.
+
+[0:00 · Passer au navigateur. Cliquer sur « Actualiser la file » dans les deux fenêtres.]
+
+Je suis en mode Legacy, des deux côtés. Regardez les deux cases du haut : « Ordre d'arrivée », et comme source, « Config compilée ». Les deux profils voient exactement la même file. C'est normal : à cette marche, le flag est un paramètre Symfony, le même pour tout le monde.
+
+Activons le nouveau tri.</p></div><div class="bespoke-marp-note" data-index="26" tabindex="0"><p>[1:00 · Lancer « Dispatch: Scénario 1 Legacy — Cmd 1/2 ». Montrer la ligne true dans le terminal. Actualiser les deux files.]
+
+J'ai passé le paramètre à true dans le fichier de configuration. Et pourtant… regardez : ordre d'arrivée, des deux côtés. Rien n'a bougé. Le fichier sur mon poste dit true, mais l'API qui répond a été construite avec l'ancienne valeur. C'est exactement la limite de la première marche.
+
+[Lancer « Dispatch: Scénario 1 Legacy — Cmd 2/2 ». Pendant le build, cliquer sur « Actualiser la file » : l'ancienne valeur est toujours servie.]
+
+Pour que ça change, je dois reconstruire l'API et la redéployer. Ça prend un peu de temps. Imaginez ce temps-là un mercredi matin, avec la recherche en panne.
+
+[Après le redémarrage, actualiser les deux files.]
+
+Voilà : « Criticité et échéance », des deux côtés, et la source est toujours « Config compilée ». J'ai activé le nouveau tri… mais pour tout le monde, et au prix d'un redéploiement.
+
+[2:30 · Sélectionner « Legacy ++ » dans les deux fenêtres.]
+
+Deuxième marche. Je passe en Legacy plus plus. On revient à l'ordre d'arrivée, et la source a changé : « Fichier YAML ». C'est le fichier relu à chaque requête, et il est encore à false.
+
+[Lancer « Dispatch: Scénario 2 Legacy ++ — Cmd 1/1 ». Actualiser les deux files.]
+
+J'écris true dans le fichier, j'actualise… et les deux fenêtres passent tout de suite à « Criticité et échéance ». Pas de build, pas de redéploiement. Mais regardez à gauche : les opérateurs aussi ont le nouveau tri. Je ne sais toujours pas le réserver à la QA.
+
+Passons à la troisième marche.</p></div><div class="bespoke-marp-note" data-index="27" tabindex="0"><p>[3:30 · Sélectionner « OpenFeature » dans les deux fenêtres, sans lancer de tâche. Comparer les deux cases du haut.]
+
+Je passe en mode OpenFeature, des deux côtés. Je n'ai lancé aucune commande, je n'ai rien redéployé. Et regardez : à gauche, Standard est revenu à l'ordre d'arrivée. À droite, la QA a le nouveau tri, « Criticité et échéance ». Et ça, alors que les deux modes Legacy sont toujours à true.
+
+Les deux fenêtres indiquent la même source : « GO Feature Flag ». Ce n'est pas un ancien serveur d'un côté et un nouveau de l'autre : c'est la même API, le même déploiement. Ce qui change, c'est le contexte. Le PHP envoie dispatch-standard d'un côté, dispatch-qa de l'autre, et c'est la règle du moteur, celle du schéma, qui les départage.
+
+C'est la réponse à notre question du début : le code est déployé pour tout le monde, mais seul le groupe pilote voit la nouveauté. Et si demain je veux changer de groupe pilote, je modifie la règle, pas le PHP.
+
+Maintenant que la QA a le nouveau tri, elle fait son travail : elle vérifie que le résultat a du sens.</p></div><div class="bespoke-marp-note" data-index="28" tabindex="0"><p>[5:30 · Repérer INT-1071 dans les deux files.]
+
+Regardez cette intervention, INT-1071 : une coupure sur un lien d'accès. Chez Standard, elle est en première position : c'est la plus ancienne. Chez la QA… elle est tout en bas. Dernière. Alors qu'elle est critique !
+
+[Côté QA, cliquer sur « Voir la réponse API ».]
+
+Allons voir ce que renvoie l'API. Son échéance est à null : personne ne l'a renseignée. Et le nouveau tri, avant même de regarder la criticité, envoie toutes les interventions sans échéance en fin de file. C'est un vrai défaut de la règle, et il est côté API, pas dans l'affichage Vue.
+
+[Revenir aux deux files.]
+
+Pensez à ce qui se serait passé si on avait livré ce tri à tous les opérateurs : une coupure critique traitée en dernier. Là, seule la QA l'a vu, et elle l'a trouvé avant tout le monde. C'est exactement à ça que sert un groupe pilote.
+
+Et je n'ai pas besoin de corriger le tri en direct, devant vous. Je fais ce qu'on ferait en production : je coupe.</p></div><div class="bespoke-marp-note" data-index="29" tabindex="0"><p>[6:30 · Lancer « Dispatch: Scénario 3 OpenFeature — Cmd 1/3 ». Attendre une seconde, puis actualiser les deux files.]
+
+Je remplace la règle par une règle qui donne le tri habituel à tout le monde. J'attends une seconde, le temps que le moteur la recharge, et j'actualise. La QA retrouve l'ordre d'arrivée ; chez Standard, rien n'a changé. Et regardez la source : toujours « GO Feature Flag ». Le moteur fonctionne, et il répond non. C'est une décision volontaire : c'est le kill switch.
+
+[7:00 · Lancer « Dispatch: Scénario 3 OpenFeature — Cmd 2/3 ». Actualiser les deux files.]
+
+Maintenant, j'arrête carrément le moteur. J'actualise… Les files sont identiques à celles d'il y a un instant : ordre d'arrivée des deux côtés, l'application répond toujours. Ce qui a changé, c'est la source : « Valeur de repli ». Cette fois, personne n'a répondu non. C'est le PHP qui, faute de réponse, a pris la valeur de repli, false, donc le tri habituel. Et on le voit à l'écran.
+
+C'est exactement la différence dont on parlait tout à l'heure : même résultat pour l'utilisateur, mais une décision d'un côté, une panne de l'autre.
+
+[7:30 · Lancer « Dispatch: Scénario 3 OpenFeature — Cmd 3/3 ». Attendre quelques secondes, puis actualiser les deux files.]
+
+Je relance le moteur. La source redevient « GO Feature Flag », et le tri reste l'ordre d'arrivée : j'ai réparé le moteur, je n'ai pas réactivé l'expérience. La règle coupée est toujours en place.
+
+[8:00 · Revenir aux slides. Après la séance, hors chrono : « Dispatch: Remise à zéro — Cmd 1/4 » à « Cmd 4/4 », dans l'ordre.]
+
+Voilà pour la démo.
+
+[Pause]
+
+Prenons un peu de recul sur ce qu'on vient de voir.</p></div><div class="bespoke-marp-note" data-index="30" tabindex="0"><p>Si on remet les trois marches côte à côte : Legacy répond à la question « activé ou pas, pour tout le monde, au prochain déploiement ». Legacy plus plus : « activé ou pas, pour tout le monde, tout de suite ». Et OpenFeature avec GO Feature Flag : « pour qui, à partir de quand, et que se passe-t-il si le moteur tombe ».
+
+Ça ne veut pas dire que la troisième colonne gagne à tous les coups. Elle a un coût : un conteneur de plus à faire tourner et à surveiller, et un appel réseau dans chaque décision. Les deux premières colonnes restent de bonnes réponses quand le besoin est simple.
+
+En revanche, quelques règles valent quelle que soit la colonne choisie.</p></div><div class="bespoke-marp-note" data-index="31" tabindex="0"><p>D'abord, le nom. Un bon nom dit ce qui se passe quand le flag vaut true. Avec « nouvel_ecran_recherche », personne ne se trompe. Avec « flag_v2 » ou « disable_old », on finit toujours par se demander dans quel sens ça marche.
+
+Ensuite, un seul point d'entrée. Dans Dispatch, toute la lecture du flag passe par une seule classe. Le jour où on change de méthode, ou de moteur, on ne touche qu'à elle.
+
+Le ciblage reste dans la règle. Dès qu'on voit apparaître un if sur le groupe de l'utilisateur au milieu du code métier, c'est que la règle s'est échappée du moteur.
+
+Pour nous qui avons du PHP et du Vue ou du React : le back décide, le front affiche. Si le front recalcule la règle de son côté, on finit avec deux versions de la vérité.
+
+Et enfin, avant d'aller en production, coupez le moteur au moins une fois, comme je viens de le faire. C'est le seul moyen d'être sûr que le repli fonctionne et qu'on le voit.
+
+Concrètement, qu'est-ce qu'on peut reprendre dans nos projets ?</p></div><div class="bespoke-marp-note" data-index="32" tabindex="0"><p>Revenons à notre écran de recherche. Si tout ce qu'on veut, c'est pouvoir le couper pour tout le monde en cas de problème, un flag global suffit. Un fichier relu à chaud fait très bien l'affaire, sans moteur ni conteneur de plus.
+
+Si, en revanche, on veut le montrer à l'équipe support pendant que les autres gardent l'écran habituel, ou l'ouvrir par paliers, là, le ciblage apporte vraiment quelque chose. Et c'est là qu'OpenFeature et GO Feature Flag valent l'investissement.
+
+Et s'il ne fallait garder qu'une idée pratique : dès qu'on ajoute un flag temporaire, on prévoit aussi quand le retirer. Dans le ticket qui crée le flag, on note qui le retirera et à quelle date. Le jour où le nouvel écran devient l'écran habituel, on supprime le flag et l'ancien code. Sinon, dans un an, on testera toujours deux écrans par habitude.
+
+Merci de m'avoir écouté.</p></div><div class="bespoke-marp-note" data-index="33" tabindex="0"><p>Je suis à votre disposition pour vos questions.
+
+[Questions à anticiper]
+
+« Et si le fichier de règles GO Feature Flag contient une erreur ? » — Le moteur garde la dernière configuration valide qu'il a chargée. Et même si le moteur tombe, l'application a sa valeur de repli, comme on l'a vu.
+
+« Est-ce que ça ralentit chaque requête ? » — C'est un appel HTTP court, sur le réseau interne, et on le borne par un timeout. Dans Dispatch, il est d'une seconde et demie au maximum.
+
+« Est-ce qu'on peut tout mettre sous flag ? » — Techniquement oui, mais chaque flag est une branche de code à tester, puis à supprimer. Je le réserverais aux changements qu'on veut pouvoir couper ou ouvrir progressivement.
+
+« Quelle différence avec une permission ? » — Une permission dit qui a le droit de faire quelque chose. Un flag dit quelle version du code s'exécute. Le jour où la fonctionnalité est stable, le flag disparaît ; la permission, elle, reste.
+
+« Et si on coupe un flag au milieu d'une opération ? » — Couper un flag change les prochaines décisions. Il n'annule pas ce qui a déjà été fait. C'est à prendre en compte pour tout ce qui écrit des données.</p></div><script>/*!! License: https://unpkg.com/@marp-team/marp-cli@4.5.0/lib/bespoke.js.LICENSE.txt */
+!function(){"use strict";function e(e){return e&&e.__esModule&&Object.prototype.hasOwnProperty.call(e,"default")?e.default:e}var t,n,r=(n||(n=1,t={from:function(e,t){var n,r=1===(e.parent||e).nodeType?e.parent||e:document.querySelector(e.parent||e),o=[].filter.call("string"==typeof e.slides?r.querySelectorAll(e.slides):e.slides||r.children,function(e){return"SCRIPT"!==e.nodeName}),i={},a=function(e,t){return(t=t||{}).index=o.indexOf(e),t.slide=e,t},s=function(e,t){i[e]=(i[e]||[]).filter(function(e){return e!==t})},l=function(e,t){return(i[e]||[]).reduce(function(e,n){return e&&!1!==n(t)},!0)},c=function(e,t){o[e]&&(n&&l("deactivate",a(n,t)),n=o[e],l("activate",a(n,t)))},d=function(e,t){var r=o.indexOf(n)+e;l(e>0?"next":"prev",a(n,t))&&c(r,t)},u={off:s,on:function(e,t){return(i[e]||(i[e]=[])).push(t),s.bind(null,e,t)},fire:l,slide:function(e,t){if(!arguments.length)return o.indexOf(n);l("slide",a(o[e],t))&&c(e,t)},next:d.bind(null,1),prev:d.bind(null,-1),parent:r,slides:o,destroy:function(e){l("destroy",a(n,e)),i={}}};return(t||[]).forEach(function(e){e(u)}),n||c(0),u}}),t),o=e(r);const i=document.body,a=(...e)=>history.replaceState(...e),s="",l="presenter",c="next",d="overview",u=["",l,d,c],f="bespoke-marp-",m=`data-${f}`,g=(e,{protocol:t,host:n,pathname:r,hash:o}=location)=>{const i=e.toString();return`${t}//${n}${r}${i?"?":""}${i}${o}`},p=()=>i.dataset.bespokeView,v=e=>new URLSearchParams(location.search).get(e),h=(e,t={})=>{const n={location,setter:a,...t},r=new URLSearchParams(n.location.search);for(const t of Object.keys(e)){const n=e[t];"string"==typeof n?r.set(t,n):r.delete(t)}try{n.setter({...window.history.state??{}},"",g(r,n.location))}catch(e){console.error(e)}},w=(()=>{const e="bespoke-marp";try{return localStorage.setItem(e,e),localStorage.removeItem(e),!0}catch{return!1}})(),y=e=>{try{return localStorage.getItem(e)}catch{return null}},b=(e,t)=>{try{return localStorage.setItem(e,t),!0}catch{return!1}},k=e=>{try{return localStorage.removeItem(e),!0}catch{return!1}},x=(e,t)=>{const n="aria-hidden";t?e.setAttribute(n,"true"):e.removeAttribute(n)},E=e=>{e.parent.classList.add(`${f}parent`),e.slides.forEach(e=>e.classList.add(`${f}slide`)),e.on("activate",t=>{const n=`${f}active`,r=t.slide,o=r.classList,i=!o.contains(n);if(e.slides.forEach(e=>{e.classList.remove(n),x(e,!0)}),o.add(n),x(r,!1),i){const e=`${n}-ready`;o.add(e),document.body.clientHeight,o.remove(e)}})},$=e=>{let t=0,n=0;Object.defineProperty(e,"fragments",{enumerable:!0,value:e.slides.map(e=>[null,...e.querySelectorAll("[data-marpit-fragment]")])});const r=r=>void 0!==e.fragments[t][n+r],o=(r,o)=>{t=r,n=o,e.fragments.forEach((e,t)=>{e.forEach((e,n)=>{if(null==e)return;const i=t<r||t===r&&n<=o;e.setAttribute(`${m}fragment`,(i?"":"in")+"active");const a=`${m}current-fragment`;t===r&&n===o?e.setAttribute(a,"current"):e.removeAttribute(a)})}),e.fragmentIndex=o;const i={slide:e.slides[r],index:r,fragments:e.fragments[r],fragmentIndex:o};e.fire("fragment",i)};e.on("next",({fragment:i=!0})=>{if(i){if(r(1))return o(t,n+1),!1;const i=t+1;e.fragments[i]&&o(i,0)}else{const r=e.fragments[t].length;if(n+1<r)return o(t,r-1),!1;const i=e.fragments[t+1];i&&o(t+1,i.length-1)}}),e.on("prev",({fragment:i=!0})=>{if(r(-1)&&i)return o(t,n-1),!1;const a=t-1;e.fragments[a]&&o(a,e.fragments[a].length-1)}),e.on("slide",({index:t,fragment:n})=>{let r=0;if(void 0!==n){const o=e.fragments[t];if(o){const{length:e}=o;r=-1===n?e-1:Math.min(Math.max(n,0),e-1)}}o(t,r)}),o(0,0)},L=document,S=()=>!(!L.fullscreenEnabled&&!L.webkitFullscreenEnabled),P=()=>!(!L.fullscreenElement&&!L.webkitFullscreenElement),_=e=>{e.fullscreen=()=>{S()&&(async()=>{P()?(L.exitFullscreen||L.webkitExitFullscreen)?.call(L):((e=L.body)=>{(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e)})()})()},document.addEventListener("keydown",t=>{"f"!==t.key&&"F11"!==t.key||t.altKey||t.ctrlKey||t.metaKey||!S()||(e.fullscreen(),t.preventDefault())})},O=`${f}inactive`,T=(e=2e3)=>({parent:t,fire:n})=>{const r=t.classList,o=e=>n(`marp-${e?"":"in"}active`);let i;const a=()=>{i&&clearTimeout(i),i=setTimeout(()=>{r.add(O),o()},e),r.contains(O)&&(r.remove(O),o(!0))};for(const e of["mousedown","mousemove","touchend"])document.addEventListener(e,a);setTimeout(a,0)},I=["AUDIO","BUTTON","INPUT","SELECT","TEXTAREA","VIDEO"],M=e=>{e.parent.addEventListener("keydown",e=>{if(!e.target)return;const t=e.target;(I.includes(t.nodeName)||"true"===t.contentEditable)&&e.stopPropagation()})},A=e=>{window.addEventListener("load",()=>{for(const t of e.slides){const e=t.querySelector("marp-auto-scaling, [data-auto-scaling], [data-marp-fitting]");t.setAttribute(`${m}load`,e?"":"hideable")}})},C=({interval:e=250}={})=>t=>{document.addEventListener("keydown",e=>{if(" "===e.key&&e.shiftKey)t.prev();else if("ArrowLeft"===e.key||"ArrowUp"===e.key||"PageUp"===e.key)t.prev({fragment:!e.shiftKey});else if(" "!==e.key||e.shiftKey)if("ArrowRight"===e.key||"ArrowDown"===e.key||"PageDown"===e.key)t.next({fragment:!e.shiftKey});else if("End"===e.key)t.slide(t.slides.length-1,{fragment:-1});else{if("Home"!==e.key)return;t.slide(0)}else t.next();e.preventDefault()});let n,r,o=0;t.parent.addEventListener("wheel",i=>{let a=!1;const s=(e,t)=>{e&&(a=a||((e,t)=>((e,t)=>{const n="X"===t?"Width":"Height";return e[`client${n}`]<e[`scroll${n}`]})(e,t)&&((e,t)=>{const{overflow:n}=e,r=e[`overflow${t}`];return"auto"===n||"scroll"===n||"auto"===r||"scroll"===r})(getComputedStyle(e),t))(e,t)),e?.parentElement&&s(e.parentElement,t)};if(0!==i.deltaX&&s(i.target,"X"),0!==i.deltaY&&s(i.target,"Y"),a)return;i.preventDefault();const l=Math.sqrt(i.deltaX**2+i.deltaY**2);if(void 0!==i.wheelDelta){if(void 0===i.webkitForce&&Math.abs(i.wheelDelta)<40)return;if(i.deltaMode===i.DOM_DELTA_PIXEL&&l<4)return}else if(i.deltaMode===i.DOM_DELTA_PIXEL&&l<12)return;r&&clearTimeout(r),r=setTimeout(()=>{n=0},e);const c=Date.now()-o<e,d=l<=n;if(n=l,c||d)return;let u;(i.deltaX>0||i.deltaY>0)&&(u="next"),(i.deltaX<0||i.deltaY<0)&&(u="prev"),u&&(t[u](),o=Date.now())})},D=(e=`.${f}osc`)=>{const t=document.querySelector(e);if(!t)return()=>{};const n=(e,n)=>{t.querySelectorAll(`[${m}osc=${JSON.stringify(e)}]`).forEach(n)};if(S()||n("fullscreen",e=>e.style.display="none"),!w){const e=(e,t)=>{e.disabled=!0,e.title=`${t} is disabled due to restricted localStorage.`};n("presenter",t=>e(t,"Presenter view")),n("overview",t=>e(t,"Overview view"))}return e=>{t.addEventListener("click",t=>{if(t.target instanceof HTMLElement){const{bespokeMarpOsc:n}=t.target.dataset;n&&t.target.blur();const r={fragment:!t.shiftKey};"next"===n?e.next(r):"prev"===n?e.prev(r):"fullscreen"===n?e?.fullscreen():"presenter"===n?e.openPresenterView():"overview"===n&&e.toggleOverviewView()}}),e.parent.appendChild(t),e.on("activate",({index:t})=>{n("page",n=>n.textContent=`Page ${t+1} of ${e.slides.length}`)}),e.on("fragment",({index:t,fragments:r,fragmentIndex:o})=>{n("prev",e=>e.disabled=0===t&&0===o),n("next",n=>n.disabled=t===e.slides.length-1&&o===r.length-1)}),e.on("marp-active",()=>x(t,!1)),e.on("marp-inactive",()=>x(t,!0)),S()&&(e=>{for(const t of["","webkit"])L.addEventListener(t+"fullscreenchange",e)})(()=>n("fullscreen",e=>e.classList.toggle("exit",S()&&P())))}},N=e=>{if(e.syncKey&&"string"==typeof e.syncKey)return!0;throw new Error("The current instance of Bespoke.js is incompatible with Marp bespoke sync plugin.")},B=(e={})=>{const t=e.key||window.history.state?.marpBespokeSyncKey||Math.random().toString(36).slice(2),n=`bespoke-marp-sync-${t}`;var r;r={marpBespokeSyncKey:t},h({},{setter:(e,...t)=>a({...e,...r},...t)});const o=()=>{const e=y(n);return e?JSON.parse(e):Object.create(null)},i=e=>{const t=o(),r={...t,...e(t)};return b(n,JSON.stringify(r)),r},s=()=>{window.removeEventListener("pageshow",s),i(e=>({reference:(e.reference||0)+1}))};return e=>{s(),Object.defineProperty(e,"syncKey",{value:t,enumerable:!0});let r=!0;setTimeout(()=>{e.on("fragment",e=>{r&&i(()=>({index:e.index,fragmentIndex:e.fragmentIndex}))})},0),window.addEventListener("storage",t=>{if(t.key===n&&t.oldValue&&t.newValue){const n=JSON.parse(t.oldValue),o=JSON.parse(t.newValue);if(n.index!==o.index||n.fragmentIndex!==o.fragmentIndex)try{r=!1,e.slide(o.index,{fragment:o.fragmentIndex,forSync:!0})}finally{r=!0}}});const a=()=>{const{reference:e}=o();void 0===e||e<=1?k(n):i(()=>({reference:e-1}))};window.addEventListener("pagehide",e=>{e.persisted&&window.addEventListener("pageshow",s),a()}),e.on("destroy",a)}},K=e=>{w&&document.addEventListener("keydown",t=>{("o"!==t.key||t.altKey||t.ctrlKey||t.metaKey)&&"Escape"!==t.key||(t.preventDefault(),e())})};let q=null;const V=({closeOnSelect:e=!0}={})=>t=>{N(t);const n=n=>{const r=(()=>{if(!q||!q.isConnected){q=document.createElement("div"),q.className=`${f}overview`,q.inert=!0;const n=document.createElement("iframe");n.src=(()=>{const n=new URLSearchParams(location.search);return n.set("view","overview"),n.set("sync",t.syncKey),e&&n.set("closeOnSelect","1"),g(n)})(),q.append(n),document.body.append(q)}return q})(),o=n??!r.dataset.open;setTimeout(()=>{if(r.dataset.open=o?"1":"",r.inert=!o,t.skipTransition=o,o){const e=r.querySelector("iframe");try{e?.contentWindow?.focus()}catch{e?.focus()}}else window.focus()},0)};Object.defineProperties(t,{toggleOverviewView:{enumerable:!0,value:n}}),window.addEventListener("message",e=>{e.origin===window.origin&&"closeOverview"===e.data&&n(!1)}),K(n)},j=e=>{const{title:t}=document;document.title="[Overview]"+(t?` - ${t}`:"");const n=!!v("closeOnSelect"),r=()=>{window.parent.postMessage("closeOverview","null"===window.origin?"*":window.origin)};if(e.slides.forEach((t,o)=>{t.tabIndex=0;const i=()=>{e.slide(o,{fragment:-1}),n&&r()};t.addEventListener("click",i),t.addEventListener("keydown",e=>{"Enter"!==e.key&&" "!==e.key||(e.preventDefault(),i())})}),window.addEventListener("keydown",t=>{const n=e.slide(),r=t=>{const r=t=>{const n=e.slides[t].getBoundingClientRect();return[Math.round((n.left+n.right)/2),Math.round((n.top+n.bottom)/2)]};let o=null,i=n;do{const e=r(i);if(o){if(Math.abs(e[0]-o[0])<2)return i}else o=e;i+=t}while(i>=0&&i<e.slides.length);return n};if("ArrowLeft"===t.key)e.slide(Math.max(n-1,0),{fragment:-1});else if("ArrowRight"===t.key)e.slide(Math.min(n+1,e.slides.length-1),{fragment:-1});else if("ArrowUp"===t.key)e.slide(r(-1),{fragment:-1});else if("ArrowDown"===t.key)e.slide(r(1),{fragment:-1});else if("End"===t.key)e.slide(e.slides.length-1,{fragment:-1});else{if("Home"!==t.key)return;e.slide(0,{fragment:-1})}t.preventDefault();const o=e.slide();e.slides[o]?.focus?.(),e.slides[o]?.scrollIntoView?.({behavior:"smooth",block:"nearest"})}),e.on("slide",({index:t})=>{e.slides[t]?.scrollIntoView?.({behavior:"smooth",block:"nearest"})}),window.parent!==window){K(r);const e=document.createElement("header");e.className=`${f}overview-header`;const t=document.createElement("button");t.className=`${f}overview-close`,t.type="button",t.title="Close overview",t.textContent=t.title,t.addEventListener("click",r),e.append(t),document.body.prepend(e)}},F=()=>{const e=p();return{[s]:V(),[l]:V({closeOnSelect:!1}),[d]:j}[e]},U=e=>{window.addEventListener("message",t=>{if(t.origin!==window.origin)return;const[n,r]=t.data.split(":");if("navigate"===n){const[t,n]=r.split(",");let o=Number.parseInt(t,10),i=Number.parseInt(n,10)+1;i>=e.fragments[o].length&&(o+=1,i=0),e.slide(o,{fragment:i})}})};var R,X,H,W,J,Y,z,G={exports:{}},Q=(R||(R=1,G.exports=(X=["area","base","br","col","command","embed","hr","img","input","keygen","link","meta","param","source","track","wbr"],H=function(e){return String(e).replace(/[&<>"']/g,function(e){return"&"+W[e]+";"})},W={"&":"amp","<":"lt",">":"gt",'"':"quot","'":"apos"},J="dangerouslySetInnerHTML",Y={className:"class",htmlFor:"for"},z={},function(e,t){var n=[],r="";t=t||{};for(var o=arguments.length;o-- >2;)n.push(arguments[o]);if("function"==typeof e)return t.children=n.reverse(),e(t);if(e){if(r+="<"+e,t)for(var i in t)!1!==t[i]&&null!=t[i]&&i!==J&&(r+=" "+(Y[i]?Y[i]:H(i))+'="'+H(t[i])+'"');r+=">"}if(-1===X.indexOf(e)){if(t[J])r+=t[J].__html;else for(;n.length;){var a=n.pop();if(a)if(a.pop)for(var s=a.length;s--;)n.push(a[s]);else r+=!0===z[a]?a:H(a)}r+=e?"</"+e+">":""}return z[r]=!0,r})),G.exports),Z=e(Q);const ee=({children:e})=>Z(null,null,...e),te=`${f}presenter-`,ne={container:`${te}container`,dragbar:`${te}dragbar-container`,next:`${te}next`,nextContainer:`${te}next-container`,noteContainer:`${te}note-container`,noteWrapper:`${te}note-wrapper`,noteButtons:`${te}note-buttons`,infoContainer:`${te}info-container`,infoPageArea:`${te}info-page-area`,infoPage:`${te}info-page`,infoPagePrev:`${te}info-page-prev`,infoPageNext:`${te}info-page-next`,noteButtonsBigger:`${te}note-bigger`,noteButtonsSmaller:`${te}note-smaller`,infoTime:`${te}info-time`,infoTimer:`${te}info-timer`},re=e=>{const{title:t}=document;document.title="[Presenter view]"+(t?` - ${t}`:"");const n={},r=e=>(n[e]=n[e]||document.querySelector(`.${e}`),n[e]);document.body.appendChild((e=>{const t=document.createElement("div");return t.className=ne.container,t.appendChild(e),t.insertAdjacentHTML("beforeend",Z(ee,null,Z("div",{class:ne.nextContainer},Z("iframe",{class:ne.next,src:"?view=next"})),Z("div",{class:ne.dragbar}),Z("div",{class:ne.noteContainer},Z("div",{class:ne.noteWrapper}),Z("div",{class:ne.noteButtons},Z("button",{class:ne.noteButtonsSmaller,tabindex:"-1",title:"Smaller notes font size"},"Smaller notes font size"),Z("button",{class:ne.noteButtonsBigger,tabindex:"-1",title:"Bigger notes font size"},"Bigger notes font size"))),Z("div",{class:ne.infoContainer},Z("div",{class:ne.infoPageArea},Z("button",{class:ne.infoPagePrev,tabindex:"-1",title:"Previous"},"Previous"),Z("button",{class:ne.infoPage}),Z("button",{class:ne.infoPageNext,tabindex:"-1",title:"Next"},"Next")),Z("time",{class:ne.infoTime,title:"Current time"}),Z("time",{class:ne.infoTimer,title:"Timer"})))),t})(e.parent)),(e=>{let t=!1;r(ne.dragbar).addEventListener("mousedown",()=>{t=!0,r(ne.dragbar).classList.add("active")}),window.addEventListener("mouseup",()=>{t=!1,r(ne.dragbar).classList.remove("active")}),window.addEventListener("mousemove",e=>{if(!t)return;const n=e.clientX/document.documentElement.clientWidth*100;r(ne.container).style.setProperty("--bespoke-marp-presenter-split-ratio",`${Math.max(0,Math.min(100,n))}%`)}),r(ne.nextContainer).addEventListener("click",()=>e.next());const n=r(ne.next),o=(i=n,(e,t)=>i.contentWindow?.postMessage(`navigate:${e},${t}`,"null"===window.origin?"*":window.origin));var i;n.addEventListener("load",()=>{r(ne.nextContainer).classList.add("active"),o(e.slide(),e.fragmentIndex),e.on("fragment",({index:e,fragmentIndex:t})=>o(e,t))});const a=document.querySelectorAll(".bespoke-marp-note");a.forEach(e=>{e.addEventListener("keydown",e=>e.stopPropagation()),r(ne.noteWrapper).appendChild(e)}),e.on("activate",()=>a.forEach(t=>t.classList.toggle("active",t.dataset.index==e.slide())));let s=0;const l=e=>{s=Math.max(-5,s+e),r(ne.noteContainer).style.setProperty("--bespoke-marp-note-font-scale",(1.2**s).toFixed(4))},c=()=>l(1),d=()=>l(-1),u=r(ne.noteButtonsBigger),f=r(ne.noteButtonsSmaller);u.addEventListener("click",()=>{u.blur(),c()}),f.addEventListener("click",()=>{f.blur(),d()}),document.addEventListener("keydown",e=>{"+"===e.key&&c(),"-"===e.key&&d()},!0);const m=r(ne.infoPage);e.on("activate",({index:t})=>{m.textContent=`${t+1} / ${e.slides.length}`}),m.addEventListener("click",()=>{m.blur(),e.toggleOverviewView()});const g=r(ne.infoPagePrev),p=r(ne.infoPageNext);g.addEventListener("click",t=>{g.blur(),e.prev({fragment:!t.shiftKey})}),p.addEventListener("click",t=>{p.blur(),e.next({fragment:!t.shiftKey})}),e.on("fragment",({index:t,fragments:n,fragmentIndex:r})=>{g.disabled=0===t&&0===r,p.disabled=t===e.slides.length-1&&r===n.length-1});let v=new Date;const h=()=>{const e=new Date,t=e=>`${Math.floor(e)}`.padStart(2,"0"),n=e.getTime()-v.getTime(),o=t(n/1e3%60),i=t(n/1e3/60%60),a=t(n/36e5%24);r(ne.infoTime).textContent=e.toLocaleTimeString(),r(ne.infoTimer).textContent=`${a}:${i}:${o}`};h(),setInterval(h,250),r(ne.infoTimer).addEventListener("click",()=>{v=new Date})})(e)},oe=e=>{N(e),Object.defineProperties(e,{openPresenterView:{enumerable:!0,value:ie},presenterUrl:{enumerable:!0,get:ae}}),w&&document.addEventListener("keydown",t=>{"p"!==t.key||t.altKey||t.ctrlKey||t.metaKey||(t.preventDefault(),e.openPresenterView())})};function ie(){const{max:e,floor:t}=Math,n=e(t(.85*window.innerWidth),640),r=e(t(.85*window.innerHeight),360);return window.open(this.presenterUrl,te+this.syncKey,`width=${n},height=${r},menubar=no,toolbar=no`)}function ae(){const e=new URLSearchParams(location.search);return e.set("view","presenter"),e.set("sync",this.syncKey),g(e)}const se=e=>{const t=p();return t===c&&e.appendChild(document.createElement("span")),{[s]:oe,[l]:re,[c]:U}[t]},le=e=>{e.on("activate",t=>{document.querySelectorAll(".bespoke-progress-parent > .bespoke-progress-bar").forEach(n=>{n.style.flexBasis=100*t.index/(e.slides.length-1)+"%"})})},ce=e=>{const t=Number.parseInt(e,10);return Number.isNaN(t)?null:t},de=(e={})=>{const t={history:!0,...e};return e=>{let n=!0;const r=e=>{const t=n;try{return n=!0,e()}finally{n=t}},o=(t={fragment:!0})=>{let n=t.fragment?ce(v("f")||""):null;((t,n)=>{const{min:r,max:o}=Math,{fragments:i,slides:a}=e,s=o(0,r(t,a.length-1)),l=o(0,r(n||0,i[s].length-1));s===e.slide()&&l===e.fragmentIndex||e.slide(s,{fragment:l})})((()=>{if(location.hash){const[t]=location.hash.slice(1).split(":~:");if(/^\d+$/.test(t))return(ce(t)??1)-1;const r=document.getElementById(t)||document.querySelector(`a[name="${CSS.escape(t)}"]`);if(r){const{length:t}=e.slides;for(let o=0;o<t;o+=1)if(e.slides[o].contains(r)){const t=e.fragments?.[o],i=r.closest("[data-marpit-fragment]");if(t&&i){const e=t.indexOf(i);e>=0&&(n=e)}return o}}}return 0})(),n)};e.on("fragment",({index:e,fragmentIndex:r})=>{n||h({f:0===r||r.toString()},{location:{...location,hash:`#${e+1}`},setter:(...e)=>t.history?history.pushState(...e):history.replaceState(...e)})}),setTimeout(()=>{o(),window.addEventListener("hashchange",()=>r(()=>{o({fragment:!1}),h({f:void 0})})),window.addEventListener("popstate",()=>{n||r(()=>o())}),n=!1},0)}},{PI:ue,abs:fe,sqrt:me,atan2:ge}=Math,pe={passive:!0},ve=({slope:e=-.7,swipeThreshold:t=30}={})=>n=>{let r;const o=n.parent,i=e=>{const t=o.getBoundingClientRect();return{x:e.pageX-(t.left+t.right)/2,y:e.pageY-(t.top+t.bottom)/2}};o.addEventListener("touchstart",({touches:e})=>{r=1===e.length?i(e[0]):void 0},pe),o.addEventListener("touchmove",e=>{if(r)if(1===e.touches.length){e.preventDefault();const t=i(e.touches[0]),n=t.x-r.x,o=t.y-r.y;r.delta=me(fe(n)**2+fe(o)**2),r.radian=ge(n,o)}else r=void 0}),o.addEventListener("touchend",o=>{if(r){if(r.delta&&r.delta>=t&&r.radian){const t=(r.radian-e+ue)%(2*ue)-ue;n[t<0?"next":"prev"](),o.stopPropagation()}r=void 0}},pe)},he=new Map;he.clear(),he.set("none",{backward:{both:void 0,incoming:void 0,outgoing:void 0},forward:{both:void 0,incoming:void 0,outgoing:void 0}});const we={both:"",outgoing:"outgoing-",incoming:"incoming-"},ye={forward:"",backward:"-backward"},be=e=>`--marp-bespoke-transition-animation-${e}`,ke=e=>`--marp-transition-${e}`,xe=be("name"),Ee=be("duration"),$e=e=>new Promise(t=>{const n={},r=document.createElement("div"),o=e=>{r.remove(),t(e)};r.addEventListener("animationstart",()=>o(n)),Object.assign(r.style,{animationName:e,animationDuration:"1s",animationFillMode:"both",animationPlayState:"paused",position:"absolute",pointerEvents:"none"}),document.body.appendChild(r);const i=getComputedStyle(r).getPropertyValue(ke("duration"));i&&Number.parseFloat(i)>=0&&(n.defaultDuration=i),((e,t)=>{requestAnimationFrame(()=>{e.style.animationPlayState="running",requestAnimationFrame(()=>t(void 0))})})(r,o)}),Le=async e=>he.has(e)?he.get(e):(e=>{const t={},n=[];for(const[r,o]of Object.entries(we))for(const[i,a]of Object.entries(ye)){const s=`marp-${o}transition${a}-${e}`;n.push($e(s).then(e=>{t[i]=t[i]||{},t[i][r]=e?{...e,name:s}:void 0}))}return Promise.all(n).then(()=>t)})(e).then(t=>(he.set(e,t),t)),Se=e=>Object.values(e).flatMap(Object.values).every(e=>!e),Pe=(e,{type:t,backward:n})=>{const r=e[n?"backward":"forward"],o=(()=>{const e=r[t],n=e=>({[xe]:e.name});if(e)return n(e);if(r.both){const e=n(r.both);return"incoming"===t&&(e[be("direction")]="reverse"),e}})();return!o&&n?Pe(e,{type:t,backward:!1}):o||{[xe]:"__bespoke_marp_transition_no_animation__"}},_e=e=>{if(e)try{const t=JSON.parse(e);if((e=>{if("object"!=typeof e)return!1;const t=e;return"string"==typeof t.name&&(void 0===t.duration||"string"==typeof t.duration)})(t))return t}catch{}},Oe="_tSId",Te="_tA",Ie="bespoke-marp-transition-warming-up",Me=window.matchMedia("(prefers-reduced-motion: reduce)"),Ae="__bespoke_marp_transition_reduced_outgoing__",Ce="__bespoke_marp_transition_reduced_incoming__",De={forward:{both:void 0,incoming:{name:Ce},outgoing:{name:Ae}},backward:{both:void 0,incoming:{name:Ce},outgoing:{name:Ae}}},Ne=e=>{if(!document.startViewTransition)return;const t=t=>(void 0!==t&&(e._tD=t),e._tD);let n;t(!1),((...e)=>{CSS.registerProperty({name:ke("duration"),syntax:"<time>",inherits:!0,initialValue:"-1s"});const t=[...new Set(e).values()];return Promise.all(t.map(e=>Le(e))).then()})(...Array.from(document.querySelectorAll("section[data-transition], section[data-transition-back]")).flatMap(e=>[e.dataset.transition,e.dataset.transitionBack].flatMap(e=>{const t=_e(e);return[t?.name,t?.builtinFallback?`__builtin__${t.name}`:void 0]}).filter(e=>!!e))).then(()=>{document.querySelectorAll("style").forEach(e=>{e.innerHTML=e.innerHTML.replace(/--marp-transition-duration:[^;}]*[;}]/g,e=>e.slice(0,-1)+"!important"+e.slice(-1))})});const r=(n,{back:r,cond:o})=>i=>{const a=t();if(a)return!!i[Te]||!("object"!=typeof a||(a.skipTransition(),!i.forSync));if(e.skipTransition)return!0;if(!o(i))return!0;const s=e.slides[e.slide()],l=()=>i.back??r,c="data-transition"+(l()?"-back":""),d=s.querySelector(`section[${c}]`);if(!d)return!0;const u=_e(d.getAttribute(c)??void 0);return!u||((async(e,{builtinFallback:t=!0}={})=>{let n=await Le(e);if(Se(n)){if(!t)return;return n=await Le(`__builtin__${e}`),Se(n)?void 0:n}return n})(u.name,{builtinFallback:u.builtinFallback}).then(e=>{if(!e){t(!0);try{n(i)}finally{t(!1)}return}let r=e;Me.matches&&(console.warn("Use a constant animation to transition because preferring reduced motion by viewer has detected."),r=De);const o=document.getElementById(Oe);o&&o.remove();const a=document.createElement("style");a.id=Oe,document.head.appendChild(a),((e,t)=>{const n=[`:root{${ke("direction")}:${t.backward?-1:1};}`,":root:has(.bespoke-marp-inactive){cursor:none;}"],r=t=>{const n=e[t].both?.defaultDuration||e[t].outgoing?.defaultDuration||e[t].incoming?.defaultDuration;return"forward"===t?n:n||r("forward")},o=t.duration||r(t.backward?"backward":"forward");void 0!==o&&n.push(`::view-transition-group(*){${Ee}:${o};}`);const i=e=>Object.entries(e).map(([e,t])=>`${e}:${t};`).join("");return n.push(`::view-transition-old(root){${i(Pe(e,{...t,type:"outgoing"}))}}`,`::view-transition-new(root){${i(Pe(e,{...t,type:"incoming"}))}}`),n})(r,{backward:l(),duration:u.duration}).forEach(e=>a.sheet?.insertRule(e));const s=document.documentElement.classList;s.add(Ie);let c=!1;const d=()=>{c||(n(i),c=!0,s.remove(Ie))},f=()=>{t(!1),a.remove(),s.remove(Ie)};try{t(!0);const e=document.startViewTransition(d);t(e),e.finished.finally(f)}catch(e){console.error(e),d(),f()}}),!1)};e.on("prev",r(t=>e.prev({...t,[Te]:!0}),{back:!0,cond:e=>e.index>0&&!((e.fragment??1)&&n.fragmentIndex>0)})),e.on("next",r(t=>e.next({...t,[Te]:!0}),{cond:t=>t.index+1<e.slides.length&&!(n.fragmentIndex+1<n.fragments.length)})),setTimeout(()=>{e.on("slide",r(t=>e.slide(t.index,{...t,[Te]:!0}),{cond:t=>{const n=e.slide();return t.index!==n&&(t.back=t.index<n,!0)}}))},0),e.on("fragment",e=>{n=e})};let Be;const Ke=()=>(void 0===Be&&(Be="wakeLock"in navigator&&navigator.wakeLock),Be),qe=async()=>{const e=Ke();if(e)try{return await e.request("screen")}catch(e){console.warn(e)}return null},Ve=async()=>{if(!Ke())return;let e;const t=()=>{e&&"visible"===document.visibilityState&&qe()};for(const e of["visibilitychange","fullscreenchange"])document.addEventListener(e,t);return e=await qe(),e};((e=document.getElementById(":$p"))=>{(()=>{const e=v("view");i.dataset.bespokeView=u.some(t=>t&&t===e)?e:""})();const t=(e=>{const t=v(e);return h({[e]:void 0}),t})("sync")||void 0;o.from(e,((...e)=>{const t=u.findIndex(e=>p()===e);return e.map(([e,n])=>e[t]&&n).filter(e=>e)})([[1,1,1,0],B({key:t})],[[1,1,0,1],se(e)],[[1,1,0,0],M],[[1,1,1,1],E],[[1,0,0,0],T()],[[1,1,1,1],A],[[1,1,1,1],de({history:!1})],[[1,1,0,0],C()],[[1,1,1,0],_],[[1,0,0,0],le],[[1,1,0,0],ve()],[[1,0,0,0],D()],[[1,1,1,0],F()],[[1,0,0,0],Ne],[[1,1,1,1],$],[[1,1,1,0],Ve]))})()}();</script></body></html>
