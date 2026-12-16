@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode follows the .dark class on <html> (set by useTheme), not only the OS media query. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Aptos", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --color-brand-50: #ecfdf8;
@@ -12,23 +15,35 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-brand-600);
     outline-offset: 3px;
+
+    @variant dark {
+      outline-color: var(--color-brand-300);
+    }
   }
 }
 
 @layer components {
   .choice {
-    @apply rounded-md px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-white hover:text-ink;
+    @apply rounded-md px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-white hover:text-ink dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white;
   }
 
   .choice[aria-current="true"] {
-    @apply bg-white text-ink shadow-sm;
+    @apply bg-white text-ink shadow-sm dark:bg-slate-700 dark:text-white;
   }
 
   .table-heading {
-    @apply px-4 py-3 text-left text-xs font-semibold tracking-wide text-slate-600;
+    @apply px-4 py-3 text-left text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-400;
   }
 
   .data-cell {
