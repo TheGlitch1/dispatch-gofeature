@@ -100,6 +100,7 @@ a {
 p:has(> img:only-child) {
   text-align: center;
   margin: 8px 0 18px;
+  flex-shrink: 0; /* le schéma garde sa taille, il n'est jamais écrasé */
 }
 
 img {
@@ -180,6 +181,9 @@ table {
   border-spacing: 0;
   font-size: 21px;
   margin: 0 0 16px;
+  /* Marp met overflow:auto sur les tableaux : dans le navigateur de VS Code,
+     ce bloc défilant empêche d'afficher ce qui suit (ex. un schéma). */
+  overflow: visible;
 }
 
 table tr,

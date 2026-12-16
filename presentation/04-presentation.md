@@ -105,15 +105,19 @@ Ces trois situations ont un point commun, et c'est exactement ce que règle un f
 
 ---
 
+<!-- _class: dense -->
+
 # L'idée en une phrase
 
 Un **feature flag** est un interrupteur dans le code, piloté **de l'extérieur du code**.
 
-| Dans une gare | Dans notre application |
-|---|---|
-| Les deux voies sont **déjà posées** | L'ancien et le nouvel écran sont **déjà livrés** |
-| Le **levier** choisit la voie | Le **flag** choisit l'écran |
-| L'aiguilleur ne **reconstruit pas** les rails | On ne **redéploie pas** pour changer d'écran |
+| Dans une gare                                 | Dans notre application                           |
+| --------------------------------------------- | ------------------------------------------------ |
+| Les deux voies sont **déjà posées**           | L'ancien et le nouvel écran sont **déjà livrés** |
+| Le **levier** choisit la voie                 | Le **flag** choisit l'écran                      |
+| L'aiguilleur ne **reconstruit pas** les rails | On ne **redéploie pas** pour changer d'écran     |
+
+![w:660](diagrams/02-switch.svg)
 
 <!--
 Le point commun, c'est que sans flag, mettre le code en production et le montrer aux utilisateurs, c'est le même geste. Pour ouvrir jeudi, il faut déployer jeudi. Pour cibler un groupe, il faudrait deux productions. Et pour revenir en arrière, il faut redéployer.
@@ -156,9 +160,9 @@ Maintenant, à quoi ça sert concrètement ? Je vous propose quatre scénarios, 
 
 # Scénario 1 · La recherche plante en production
 
-| | |
-|---|---|
-| **Sans flag** | Correctif ou rollback → revue, CI, redéploiement |
+|               |                                                     |
+| ------------- | --------------------------------------------------- |
+| **Sans flag** | Correctif ou rollback → revue, CI, redéploiement    |
 | **Avec flag** | Je passe le flag à `false` → l'ancien écran revient |
 
 > **Kill switch** : on éteint d'abord, on corrige ensuite.
@@ -179,8 +183,8 @@ Le kill switch, c'est réagir quand le problème est déjà là. Le deuxième sc
 
 # Scénario 2 · Ouvrir l'écran par paliers
 
-| Lundi | Mercredi | Vendredi |
-|---|---|---|
+| Lundi                     | Mercredi | Vendredi  |
+| ------------------------- | -------- | --------- |
 | **10 %** des utilisateurs | **50 %** | **100 %** |
 
 - Entre deux paliers : on regarde les **erreurs**, les **temps de réponse**, le **support**
@@ -224,10 +228,10 @@ Dernier scénario : quand on ne sait tout simplement pas lequel des deux écrans
 
 # Scénario 4 · Lequel des deux écrans marche le mieux ?
 
-| | Groupe A | Groupe B |
-|---|---|---|
-| Écran | Habituel | Nouveau |
-| Recherches suivies d'un clic | **?** | **?** |
+|                              | Groupe A | Groupe B |
+| ---------------------------- | -------- | -------- |
+| Écran                        | Habituel | Nouveau  |
+| Recherches suivies d'un clic | **?**    | **?**    |
 
 > Sans mesure **choisie avant de commencer**, ce n'est pas un test A/B.
 
@@ -249,12 +253,12 @@ Ces quatre scénarios, je vous les ai mis côte à côte.
 
 # À quoi ça sert concrètement
 
-| Usage | Quand | Ce que ça apporte |
-|---|---|---|
-| **Kill switch** | Un bug en production | Revenir à l'ancien comportement **en quelques secondes** |
-| **Activation progressive** | Une nouveauté risquée | **Limiter l'impact** d'un problème : 10 %, 50 %, 100 % |
-| **Groupe pilote** | Un besoin de vrais retours | **Tester en production** sans exposer tout le monde |
-| **Test A/B** | Un doute entre deux versions | **Décider sur une mesure**, pas sur une intuition |
+| Usage                      | Quand                        | Ce que ça apporte                                        |
+| -------------------------- | ---------------------------- | -------------------------------------------------------- |
+| **Kill switch**            | Un bug en production         | Revenir à l'ancien comportement **en quelques secondes** |
+| **Activation progressive** | Une nouveauté risquée        | **Limiter l'impact** d'un problème : 10 %, 50 %, 100 %   |
+| **Groupe pilote**          | Un besoin de vrais retours   | **Tester en production** sans exposer tout le monde      |
+| **Test A/B**               | Un doute entre deux versions | **Décider sur une mesure**, pas sur une intuition        |
 
 <!--
 Si je résume : le kill switch, c'est pour réagir vite. L'activation progressive, pour limiter la casse. Le groupe pilote, pour avoir de vrais retours sans tout exposer. Et le test A/B, pour trancher avec des chiffres.
@@ -270,11 +274,11 @@ Mais ce n'est pas gratuit. Avant de vous montrer comment on les met en place, je
 
 # Ce que coûte ce choix
 
-| Coût | Comment le limiter |
-|---|---|
-| **Deux comportements** à maintenir | Tester avec le flag **activé et désactivé** |
-| Des flags oubliés deviennent **de la dette** | Un **responsable** et une **date de retrait** par flag temporaire |
-| Un **point de panne** de plus si un service décide | Un **repli sûr**, et un repli **visible** |
+| Coût                                               | Comment le limiter                                                |
+| -------------------------------------------------- | ----------------------------------------------------------------- |
+| **Deux comportements** à maintenir                 | Tester avec le flag **activé et désactivé**                       |
+| Des flags oubliés deviennent **de la dette**       | Un **responsable** et une **date de retrait** par flag temporaire |
+| Un **point de panne** de plus si un service décide | Un **repli sûr**, et un repli **visible**                         |
 
 <!--
 Premier coût : tant que le flag existe, on a deux écrans de recherche dans le code. Les deux doivent marcher, donc les deux doivent être testés. Sinon, le jour où on coupe le flag, on retombe sur un ancien écran cassé. En pratique, nos tests doivent tourner avec le flag activé, et avec le flag désactivé.
@@ -292,13 +296,13 @@ Avant de passer à la technique, il nous manque juste quelques mots pour parler 
 
 # Le vocabulaire minimal
 
-| Terme | Signification | Dans notre exemple |
-|---|---|---|
-| **Flag** | Le nom de l'interrupteur | `nouvel_ecran_recherche` |
-| **Variation** | Une valeur possible | `nouveau` (true) · `habituel` (false) |
-| **Valeur de repli** | Si on ne peut pas décider | `false` → écran habituel |
-| **Contexte** | *Qui* demande | L'utilisateur, son groupe |
-| **Ciblage** | Telle variation pour tel contexte | Groupe pilote → `nouveau` |
+| Terme               | Signification                     | Dans notre exemple                    |
+| ------------------- | --------------------------------- | ------------------------------------- |
+| **Flag**            | Le nom de l'interrupteur          | `nouvel_ecran_recherche`              |
+| **Variation**       | Une valeur possible               | `nouveau` (true) · `habituel` (false) |
+| **Valeur de repli** | Si on ne peut pas décider         | `false` → écran habituel              |
+| **Contexte**        | _Qui_ demande                     | L'utilisateur, son groupe             |
+| **Ciblage**         | Telle variation pour tel contexte | Groupe pilote → `nouveau`             |
 
 <!--
 Cinq mots, et vous pourrez suivre tout le reste.
@@ -358,7 +362,7 @@ parameters:
 # config/services.yaml
 App\Recherche\RechercheController:
   arguments:
-    $nouvelEcran: '%feature.nouvel_ecran_recherche%'
+    $nouvelEcran: "%feature.nouvel_ecran_recherche%"
 ```
 
 <!--
@@ -405,7 +409,7 @@ $flags = Yaml::parseFile('/etc/app/flags.yaml');
 $nouvelEcran = ($flags['nouvel_ecran_recherche'] ?? false) === true;
 ```
 
-> *Rappel : à l'étape 1, la valeur était figée dans la version livrée.*
+> _Rappel : à l'étape 1, la valeur était figée dans la version livrée._
 > Ici, bascule **immédiate**, sans build ni redéploiement.
 
 <!--
@@ -470,11 +474,11 @@ En fait, flag après flag, on est en train de réécrire un petit moteur de règ
 
 **Code PHP** → **SDK OpenFeature** → **Provider** → **GO Feature Flag** → règles
 
-| Brique | Rôle |
-|---|---|
-| **OpenFeature** | Un **standard** (CNCF) : la même API dans tous les langages pour demander la valeur d'un flag |
-| **GO Feature Flag** | Le **moteur** : il évalue les règles, rechargées à chaud |
-| **Provider** | L'**adaptateur** entre les deux : changer de moteur = changer de provider |
+| Brique              | Rôle                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| **OpenFeature**     | Un **standard** (CNCF) : la même API dans tous les langages pour demander la valeur d'un flag |
+| **GO Feature Flag** | Le **moteur** : il évalue les règles, rechargées à chaud                                      |
+| **Provider**        | L'**adaptateur** entre les deux : changer de moteur = changer de provider                     |
 
 <!--
 À la troisième marche, on sépare deux choses : la question, et la règle.
@@ -496,13 +500,13 @@ Concrètement, qu'est-ce que ça nous apporte de plus que le fichier et le if ?
 
 # Ce que ça apporte de plus
 
-| Besoin | Fichier + `if` PHP | OpenFeature + GO Feature Flag |
-|---|---|---|
-| Ajouter un groupe | Modifier le fichier | Modifier la règle |
-| Passer à 10 % des utilisateurs | **Modifier le PHP**, redéployer | Modifier la règle |
-| Le même flag dans un autre service | Réécrire la logique | La même règle, le SDK du langage |
-| Le moteur ne répond pas | À prévoir soi-même | Valeur de repli **à chaque appel** |
-| Changer d'outil plus tard | Tout réécrire | Changer de provider |
+| Besoin                             | Fichier + `if` PHP              | OpenFeature + GO Feature Flag      |
+| ---------------------------------- | ------------------------------- | ---------------------------------- |
+| Ajouter un groupe                  | Modifier le fichier             | Modifier la règle                  |
+| Passer à 10 % des utilisateurs     | **Modifier le PHP**, redéployer | Modifier la règle                  |
+| Le même flag dans un autre service | Réécrire la logique             | La même règle, le SDK du langage   |
+| Le moteur ne répond pas            | À prévoir soi-même              | Valeur de repli **à chaque appel** |
+| Changer d'outil plus tard          | Tout réécrire                   | Changer de provider                |
 
 <!--
 Reprenons les demandes du produit, une par une.
@@ -561,10 +565,10 @@ Reste la question que je vous ai posée dans les coûts : que se passe-t-il quan
 $details = $client->getBooleanDetails('nouvel_ecran_recherche', false, $contexte);
 ```
 
-| Situation | L'utilisateur voit | Ce que je dois savoir |
-|---|---|---|
-| **Kill switch** : le moteur répond `false` | L'écran habituel | Rien d'anormal : c'est voulu |
-| **Repli** : le moteur ne répond pas | L'écran habituel | Le moteur est **en panne** |
+| Situation                                  | L'utilisateur voit | Ce que je dois savoir        |
+| ------------------------------------------ | ------------------ | ---------------------------- |
+| **Kill switch** : le moteur répond `false` | L'écran habituel   | Rien d'anormal : c'est voulu |
+| **Repli** : le moteur ne répond pas        | L'écran habituel   | Le moteur est **en panne**   |
 
 > Le moteur de flags ne doit **jamais casser l'application**, et on doit **voir** qu'on est en mode dégradé.
 
@@ -610,10 +614,10 @@ Ici, la nouveauté n'est pas un écran : c'est la façon de trier la file.
 
 # Ce qu'on va comparer
 
-| Flag `smart_dispatch` | Règle de tri |
-|---|---|
-| `false` | **Ordre d'arrivée** : la plus ancienne demande d'abord · *aujourd'hui* |
-| `true` | **Criticité, puis échéance** : les urgences d'abord · *nouveauté* |
+| Flag `smart_dispatch` | Règle de tri                                                           |
+| --------------------- | ---------------------------------------------------------------------- |
+| `false`               | **Ordre d'arrivée** : la plus ancienne demande d'abord · _aujourd'hui_ |
+| `true`                | **Criticité, puis échéance** : les urgences d'abord · _nouveauté_      |
 
 **Standard** — les opérateurs · **QA** — l'équipe qui teste
 
@@ -635,14 +639,14 @@ On va rejouer les trois marches, dans l'ordre.
 
 # Le déroulé
 
-| Temps | Ce qu'on regarde |
-|---|---|
-| 0:00 | **Legacy** — la même file pour les deux profils |
-| 1:00 | Modifier la config, puis reconstruire l'API |
-| 2:30 | **Legacy ++** — changer le fichier à chaud |
-| 3:30 | **OpenFeature** — comparer les profils sur le même déploiement |
-| 5:30 | Examiner une intervention et sa réponse API |
-| 6:30 | Couper le flag, arrêter le moteur, puis le relancer |
+| Temps | Ce qu'on regarde                                               |
+| ----- | -------------------------------------------------------------- |
+| 0:00  | **Legacy** — la même file pour les deux profils                |
+| 1:00  | Modifier la config, puis reconstruire l'API                    |
+| 2:30  | **Legacy ++** — changer le fichier à chaud                     |
+| 3:30  | **OpenFeature** — comparer les profils sur le même déploiement |
+| 5:30  | Examiner une intervention et sa réponse API                    |
+| 6:30  | Couper le flag, arrêter le moteur, puis le relancer            |
 
 <!--
 Voilà le programme, environ huit minutes. On commence par le flag compilé, puis le fichier relu à chaud, puis OpenFeature avec GO Feature Flag. Et on finira par le kill switch et le repli.
@@ -658,10 +662,10 @@ Activons le nouveau tri.
 
 # 1 · La bascule globale
 
-| Mode | Le changement devient visible… | Pour qui ? |
-|---|---|---|
-| Legacy | après reconstruction et redéploiement | Standard **et** QA |
-| Legacy ++ | dès la prochaine requête | Standard **et** QA |
+| Mode      | Le changement devient visible…        | Pour qui ?         |
+| --------- | ------------------------------------- | ------------------ |
+| Legacy    | après reconstruction et redéploiement | Standard **et** QA |
+| Legacy ++ | dès la prochaine requête              | Standard **et** QA |
 
 <!--
 [1:00 · Lancer « Dispatch: Scénario 1 Legacy — Cmd 1/2 ». Montrer la ligne true dans le terminal. Actualiser les deux files.]
@@ -716,9 +720,9 @@ Maintenant que la QA a le nouveau tri, elle fait son travail : elle vérifie que
 
 **INT-1071** — criticité **critique**, échéance **non renseignée**
 
-| Standard · ordre d'arrivée | QA · nouveau tri |
-|---|---|
-| **1re** de la file | **Dernière** de la file |
+| Standard · ordre d'arrivée | QA · nouveau tri        |
+| -------------------------- | ----------------------- |
+| **1re** de la file         | **Dernière** de la file |
 
 > Le nouveau tri place les interventions sans échéance **après toutes les autres**.
 
@@ -742,11 +746,11 @@ Et je n'ai pas besoin de corriger le tri en direct, devant vous. Je fais ce qu'o
 
 # 4 · Couper, puis perdre le moteur
 
-| | Standard et QA | Source affichée |
-|---|---|---|
-| Je coupe le flag | Ordre d'arrivée | GO Feature Flag |
-| J'arrête le moteur | Ordre d'arrivée | **Valeur de repli** |
-| Je relance le moteur | Ordre d'arrivée | GO Feature Flag |
+|                      | Standard et QA  | Source affichée     |
+| -------------------- | --------------- | ------------------- |
+| Je coupe le flag     | Ordre d'arrivée | GO Feature Flag     |
+| J'arrête le moteur   | Ordre d'arrivée | **Valeur de repli** |
+| Je relance le moteur | Ordre d'arrivée | GO Feature Flag     |
 
 <!--
 [6:30 · Lancer « Dispatch: Scénario 3 OpenFeature — Cmd 1/3 ». Attendre une seconde, puis actualiser les deux files.]
@@ -778,13 +782,13 @@ Prenons un peu de recul sur ce qu'on vient de voir.
 
 # Comparatif
 
-| | Legacy | Legacy ++ | OpenFeature + GOFF |
-|---|---|---|---|
-| Changer la valeur | Rebuild + redéploiement | Modifier un fichier | Modifier une règle |
-| Délai | Le temps d'un déploiement | Prochaine requête | ~1 seconde |
-| Ciblage | Non | À coder soi-même | **Oui**, dans la règle |
-| Repli | — | À coder soi-même | **Prévu à chaque appel** |
-| Standard multi-langage | Non | Non | **Oui** |
+|                        | Legacy                    | Legacy ++           | OpenFeature + GOFF       |
+| ---------------------- | ------------------------- | ------------------- | ------------------------ |
+| Changer la valeur      | Rebuild + redéploiement   | Modifier un fichier | Modifier une règle       |
+| Délai                  | Le temps d'un déploiement | Prochaine requête   | ~1 seconde               |
+| Ciblage                | Non                       | À coder soi-même    | **Oui**, dans la règle   |
+| Repli                  | —                         | À coder soi-même    | **Prévu à chaque appel** |
+| Standard multi-langage | Non                       | Non                 | **Oui**                  |
 
 <!--
 Si on remet les trois marches côte à côte : Legacy répond à la question « activé ou pas, pour tout le monde, au prochain déploiement ». Legacy plus plus : « activé ou pas, pour tout le monde, tout de suite ». Et OpenFeature avec GO Feature Flag : « pour qui, à partir de quand, et que se passe-t-il si le moteur tombe ».
@@ -822,10 +826,10 @@ Concrètement, qu'est-ce qu'on peut reprendre dans nos projets ?
 
 # Ce qu'on peut reprendre chez nous
 
-| Besoin | Ce qui suffit |
-|---|---|
-| Pouvoir couper le nouvel écran de recherche pour tout le monde | Un **flag global** |
-| Le montrer à l'équipe support pendant que les autres gardent l'habituel | Un **flag ciblé** |
+| Besoin                                                                  | Ce qui suffit      |
+| ----------------------------------------------------------------------- | ------------------ |
+| Pouvoir couper le nouvel écran de recherche pour tout le monde          | Un **flag global** |
+| Le montrer à l'équipe support pendant que les autres gardent l'habituel | Un **flag ciblé**  |
 
 > **Dès qu'on ajoute un flag temporaire, on prévoit aussi quand le retirer.**
 
@@ -849,7 +853,7 @@ Merci de m'avoir écouté.
 
 Merci.
 
-*[openfeature.dev](https://openfeature.dev) · [gofeatureflag.org](https://gofeatureflag.org)*
+_[openfeature.dev](https://openfeature.dev) · [gofeatureflag.org](https://gofeatureflag.org)_
 
 <!--
 Je suis à votre disposition pour vos questions.
